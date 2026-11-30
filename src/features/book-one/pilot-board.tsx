@@ -316,6 +316,7 @@ export function PilotBoard() {
     input:
       | { action: "prepare"; draft: Extract<PilotMutation, { action: "post" }> }
       | { action: "prepare-cancel"; requestId: string },
+    onFundingStart?: () => void,
   ): Promise<PublicationResult> {
     if (!account) throw new PilotError("Sign in before funding a task.", 401);
     const kit = getStellarWallet(),
@@ -337,6 +338,7 @@ export function PilotBoard() {
           "The prepared wallet or network did not match.",
           409,
         );
+      onFundingStart?.();
       // Native dialogs otherwise make wallet-kit overlays inert underneath.
       const dialog = document.querySelector<HTMLDialogElement>(
         ".request-dialog[open]",
@@ -496,7 +498,8 @@ export function PilotBoard() {
           paymentsEnabled: snapshot.paymentsEnabled,
           fundedPostingEnabled: snapshot.fundedPostingEnabled ?? false,
           publications: snapshot.publications ?? [],
-          publish: (draft) => publicationAction({ action: "prepare", draft }),
+          publish: (draft, onFundingStart) =>
+            publicationAction({ action: "prepare", draft }, onFundingStart),
           cancelTask: (requestId) =>
             publicationAction({ action: "prepare-cancel", requestId }),
           checkPublication,

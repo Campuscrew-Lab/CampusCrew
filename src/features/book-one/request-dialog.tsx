@@ -1,5 +1,5 @@
-import { X } from "lucide-react";
-import { useEffect, useRef, type FormEvent } from "react";
+import { Info, X } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { categories, price, type Job, type Quote } from "./model";
 
 const dialogCopy = {
@@ -40,6 +40,7 @@ type Props = {
   initialQuote?: Quote;
   areas: readonly string[];
   busy: boolean;
+  requestProgress?: "saving" | "funding" | null;
   error: string;
   onDismiss: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
@@ -53,11 +54,13 @@ export function RequestDialog({
   initialQuote,
   areas,
   busy,
+  requestProgress,
   error,
   onDismiss,
   onSubmit,
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [fundingInfoOpen, setFundingInfoOpen] = useState(false);
   const copy = dialogCopy[kind];
   const taskForm = kind === "post" || kind === "edit-task";
   const applicationForm = kind === "quote" || kind === "edit-application";
@@ -95,16 +98,6 @@ export function RequestDialog({
         </button>
       </header>
       <form onSubmit={onSubmit}>
-        {kind === "post" && (
-          <p className="edit-form-intro">
-            Fund your budget in test USDC to publish. Providers can quote up to
-            that amount. Any unused difference returns when you assign the
-            booking. Applications and acceptance close after 24 hours;
-            unassigned deposits remain refundable. Removing an unassigned task
-            refunds its budget. Wallet approvals also use test XLM for network
-            fees.
-          </p>
-        )}
         {kind === "post" && !fundedPostingEnabled && (
           <p className="form-error" role="status">
             Funded publishing is awaiting its verified Testnet deployment. No
@@ -183,9 +176,44 @@ export function RequestDialog({
             </>
           )}
           {kind !== "complete" && (
-            <label>
-              {taskForm ? "Budget (test USDC)" : "Proposed price (test USDC)"}
+            <div className="budget-field">
+              <div className="budget-field-heading">
+                <label htmlFor="request-amount">
+                  {taskForm ? "Budget (test USDC)" : "Proposed price (test USDC)"}
+                </label>
+                {kind === "post" && (
+                  <aside
+                    className={`funding-help${fundingInfoOpen ? " is-open" : ""}`}
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget as Node))
+                        setFundingInfoOpen(false);
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="funding-help-trigger"
+                      aria-label="How task funding works"
+                      aria-expanded={fundingInfoOpen}
+                      aria-describedby="task-funding-tooltip"
+                      onClick={() => setFundingInfoOpen((open) => !open)}
+                    >
+                      <Info size={16} aria-hidden="true" />
+                    </button>
+                    <div
+                      className="funding-help-tooltip"
+                      id="task-funding-tooltip"
+                      role="tooltip"
+                    >
+                      <strong>Your budget is held in escrow.</strong>
+                      <span>Providers can quote up to your budget; unused USDC returns when you assign one.</span>
+                      <span>Applications close after 24 hours. Remove an unassigned task to reclaim its deposit.</span>
+                      <span>Wallet approvals also use test XLM for network fees.</span>
+                    </div>
+                  </aside>
+                )}
+              </div>
               <input
+                id="request-amount"
                 name="amount"
                 type="number"
                 min={0.01}
@@ -204,7 +232,7 @@ export function RequestDialog({
                 }
                 autoFocus={applicationForm}
               />
-            </label>
+            </div>
           )}
           {applicationForm && (
             <label>
@@ -255,9 +283,12 @@ export function RequestDialog({
           className="button button-primary"
           type="submit"
           disabled={busy || (kind === "post" && !fundedPostingEnabled)}
+          aria-busy={busy}
         >
           {busy
-            ? "Saving…"
+            ? kind === "post" && requestProgress === "funding"
+              ? "Funding…"
+              : "Saving…"
             : reconfirm
               ? "Confirm updated application"
               : copy.submit}

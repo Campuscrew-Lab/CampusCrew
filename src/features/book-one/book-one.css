@@ -389,3 +389,14 @@ a.application-name:hover { text-decoration: underline; }
 .application-person { display:flex; align-items:flex-start; gap:9px; min-width:0; }
 .application-person > div { min-width:0; }
 .application-person .avatar { margin-top:2px; }
+
+.budget-field { display:grid; gap:6px; }
+.budget-field-heading { display:flex; align-items:center; gap:6px; }
+.budget-field-heading > label { margin:0; }
+.funding-help { position:relative; z-index:4; display:flex; }
+.funding-help-trigger { display:grid; width:22px; height:22px; place-items:center; border:1px solid transparent; border-radius:50%; background:transparent; color:var(--muted); cursor:help; }
+.funding-help-trigger:hover, .funding-help-trigger:focus-visible { border-color:var(--primary); background:var(--primary-wash); outline:2px solid transparent; }
+.funding-help-tooltip { position:absolute; top:calc(100% + 8px); left:0; display:grid; gap:7px; width:min(320px, calc(100vw - 72px)); padding:13px 14px; border:1px solid var(--line); border-radius:11px; background:var(--surface); color:var(--muted); box-shadow:0 12px 32px #21153726; font-size:11px; line-height:1.55; opacity:0; pointer-events:none; visibility:hidden; transform:translateY(-4px); transition:opacity .14s ease, transform .14s ease, visibility .14s; }
+.funding-help-tooltip strong { color:var(--ink); font-size:12px; }
+.funding-help:hover .funding-help-tooltip, .funding-help:focus-within .funding-help-tooltip, .funding-help.is-open .funding-help-tooltip { opacity:1; pointer-events:auto; visibility:visible; transform:translateY(0); }
+@media (prefers-reduced-motion: reduce) { .funding-help-tooltip { transition:none; } }

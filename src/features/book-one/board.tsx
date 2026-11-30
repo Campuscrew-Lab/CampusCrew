@@ -65,6 +65,7 @@ export type LiveBoardActions = {
   publications: PublicationRecovery[];
   publish: (
     draft: Extract<PilotMutation, { action: "post" }>,
+    onFundingStart?: () => void,
   ) => Promise<PublicationResult>;
   cancelTask: (id: string) => Promise<PublicationResult>;
   checkPublication: (id: string) => Promise<PublicationResult>;
@@ -112,6 +113,7 @@ export function BookOneBoard({ live }: { live: LiveBoardActions }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [requestProgress, setRequestProgress] = useState<"saving" | "funding" | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const writeInProgress = useRef(false);
   const draftId = useRef<string | null>(null);
@@ -266,6 +268,7 @@ export function BookOneBoard({ live }: { live: LiveBoardActions }) {
     } finally {
       writeInProgress.current = false;
       setBusy(false);
+      setRequestProgress(null);
     }
   }
 
@@ -299,6 +302,7 @@ export function BookOneBoard({ live }: { live: LiveBoardActions }) {
     )
       return;
 
+    setRequestProgress(dialog === "post" ? "saving" : null);
     void run(async () => {
       if (dialog === "post" || dialog === "edit-task") {
         const title = field("title");
@@ -332,7 +336,10 @@ export function BookOneBoard({ live }: { live: LiveBoardActions }) {
             ...values,
           });
         } else {
-          const result = await live.publish({ action: "post", ...values });
+          const result = await live.publish(
+            { action: "post", ...values },
+            () => setRequestProgress("funding"),
+          );
           if (!result.confirmed) {
             setDialog(null);
             navigate("Posted tasks");
@@ -669,6 +676,7 @@ export function BookOneBoard({ live }: { live: LiveBoardActions }) {
           }
           areas={pilotAreas}
           busy={busy}
+          requestProgress={requestProgress}
           error={error}
           onDismiss={dismissDialog}
           onSubmit={submit}
