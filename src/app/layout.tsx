@@ -1,5 +1,4 @@
 import { PwaRegister } from "@/components/shared/pwa-controls";
-import { PostHogPageViews } from "@/components/posthog-pageviews";
 import { AppToaster } from "@/components/shared/app-toaster";
 import type { Metadata } from "next";
 import "@fontsource-variable/plus-jakarta-sans/wght.css";
@@ -20,7 +19,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <PostHogPageViews />
         <PwaRegister />
         <AppToaster />
         {children}

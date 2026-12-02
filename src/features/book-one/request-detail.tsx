@@ -40,6 +40,7 @@ const statusTone: Record<Status, string> = {
   "Funding required": "waiting",
   Removed: "neutral",
   Closing: "waiting",
+  Expired: "neutral",
   "Awaiting assignment": "waiting",
   "Awaiting acceptance": "waiting",
   "Awaiting funding": "waiting",
