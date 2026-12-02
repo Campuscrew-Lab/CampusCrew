@@ -8,7 +8,20 @@ import {
   canExpirePublication,
   assertPublication,
   buildPublicationTransaction,
+  publicationFeeApproval,
 } from "../src/features/book-one/services/publication.ts";
+
+test("funded posting requires explicit approval for high Testnet rent with a hard ceiling", () => {
+  assert.deepEqual(publicationFeeApproval("837400000"), {
+    kind: "approval", maxFeeStroops: 840000000,
+  });
+  assert.deepEqual(publicationFeeApproval("837400000", 840000000), { kind: "allowed" });
+  assert.deepEqual(publicationFeeApproval("840000001", 840000000), {
+    kind: "approval", maxFeeStroops: 850000000,
+  });
+  assert.deepEqual(publicationFeeApproval("1000000001", 1000000000), { kind: "blocked" });
+  assert.deepEqual(publicationFeeApproval("100000000"), { kind: "allowed" });
+});
 import {
   bookingChainId,
   buildEscrowTransaction,

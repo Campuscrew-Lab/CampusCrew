@@ -10,18 +10,21 @@ import {
 import { stellarTestnetRpc, testUsdcContract } from "../src/features/book-one/services/stellar-escrow.ts";
 
 process.loadEnvFile(".env.local");
-const funded = process.argv.includes("--funded");
+const openEnded = process.argv.includes("--open-ended");
+const funded = process.argv.includes("--funded") || openEnded;
 const prefix = funded ? "STELLAR_FUNDED_" : "STELLAR_ESCROW_";
 const deployment = JSON.parse(
   await readFile(
-    funded
-      ? "deployments/stellar-funded-testnet.json"
+    funded || openEnded
+      ? openEnded
+        ? "deployments/stellar-funded-open-ended-testnet.json"
+        : "deployments/stellar-funded-testnet.json"
       : "deployments/stellar-testnet.json",
     "utf8",
   ),
 );
 if (
-  funded &&
+  (funded || openEnded) &&
   (process.env.STELLAR_ESCROW_ENABLED !== "true" ||
     process.env.STELLAR_ESCROW_RESOLVER !== deployment.resolver)
 )

@@ -2,7 +2,11 @@ import { z } from "zod";
 import { postTaskSchema } from "./pilot.ts";
 export const publishDraftSchema = postTaskSchema;
 export const publicationInputSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("prepare"), draft: publishDraftSchema }),
+  z.object({
+    action: z.literal("prepare"),
+    draft: publishDraftSchema,
+    maxFeeStroops: z.number().int().positive().max(1_000_000_000).optional(),
+  }),
   z.object({ action: z.literal("prepare-cancel"), requestId: z.uuid() }),
   z.object({
     action: z.literal("submit"),

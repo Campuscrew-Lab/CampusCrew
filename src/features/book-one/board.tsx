@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from "react";
 import { MarketplaceShell } from "@/components/marketplace-shell";
+import { confirmToast } from "@/components/shared/confirm-toast";
 import {
   categories,
   isInView,
@@ -397,13 +398,14 @@ export function BookOneBoard({ live }: { live: LiveBoardActions }) {
     });
   }
 
-  function removeTask(job: Job) {
+  async function removeTask(job: Job) {
     if (
-      !window.confirm(
+      !(await confirmToast(
         job.publication
           ? "Remove this task and return its full reserved budget? Approve the refund in your wallet. The task stays in private history."
           : "Remove this task? It will close applications and remain in your private history.",
-      )
+        job.publication ? "Remove & refund" : "Remove task",
+      ))
     )
       return;
     void run(async () => {
@@ -416,13 +418,14 @@ export function BookOneBoard({ live }: { live: LiveBoardActions }) {
       }
     });
   }
-  function withdraw(job: Job) {
+  async function withdraw(job: Job) {
     const q = job.quotes.find((q) => q.own);
     if (
       !q?.revision ||
-      !window.confirm(
+      !(await confirmToast(
         "Withdraw your application? The task owner will no longer be able to select it.",
-      )
+        "Withdraw application",
+      ))
     )
       return;
     void run(async () => {

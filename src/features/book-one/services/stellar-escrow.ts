@@ -117,13 +117,24 @@ export function assertBookingTerms(
   const booking = chainBookingSchema.parse(value);
   const amount = usdcUnits(terms.amount.toFixed(2));
   const share = booking.participants[0];
+  const recordedFundingDeadline = BigInt(terms.funding_deadline);
+  const chainFundingDeadline = booking.funding_deadline;
+  // For funded, open-ended tasks, the contract starts the provider's 24-hour
+  // acceptance window at transaction inclusion. The database records the
+  // expected deadline when preparing the wallet transaction, so those times
+  // can differ by the time the user approves it. Keep the allowance bounded
+  // to five minutes (the transaction's 180-second lifetime plus RPC latency).
+  const fundingDeadlineMatches = terms.prefunded
+    ? chainFundingDeadline >= recordedFundingDeadline - 300n &&
+      chainFundingDeadline <= recordedFundingDeadline + 300n
+    : chainFundingDeadline === recordedFundingDeadline;
   if (
     booking.organizer !== terms.organizer ||
     booking.provider !== terms.provider ||
     share.wallet !== terms.organizer ||
     share.amount !== amount ||
     booking.total !== amount ||
-    booking.funding_deadline !== BigInt(terms.funding_deadline) ||
+    !fundingDeadlineMatches ||
     booking.work_deadline !== BigInt(terms.work_deadline) ||
     booking.funded > amount ||
     booking.refund_pool > booking.funded ||

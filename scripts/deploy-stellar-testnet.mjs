@@ -17,7 +17,8 @@ import {
   testUsdcContract,
 } from "../src/features/book-one/services/stellar-escrow.ts";
 
-const funded = process.argv[2] === "--funded";
+const openEnded = process.argv[2] === "--open-ended";
+const funded = process.argv[2] === "--funded" || openEnded;
 const prefix = funded ? "STELLAR_FUNDED_" : "STELLAR_ESCROW_";
 const wasmPath =
   process.argv[funded ? 3 : 2] ?? "target/verified/campuscrew_escrow.wasm";
@@ -65,7 +66,9 @@ if (deployer.publicKey() === resolver.publicKey())
   throw new Error("The resolver must use a separate account.");
 await mkdir("deployments", { recursive: true });
 const metadataPath = funded
-  ? "deployments/stellar-funded-testnet.json"
+  ? openEnded
+    ? "deployments/stellar-funded-open-ended-testnet.json"
+    : "deployments/stellar-funded-testnet.json"
   : "deployments/stellar-testnet.json";
 if (funded) {
   const legacy = JSON.parse(
@@ -78,7 +81,7 @@ if (funded) {
   // A different deterministic salt creates a separate deployment. Never replace
   // the contract that holds existing bookings and their funds.
   process.env.STELLAR_DEPLOY_SALT = createHash("sha256")
-    .update(process.env.STELLAR_DEPLOY_SALT + ":funded-publication-v1")
+    .update(process.env.STELLAR_DEPLOY_SALT + (openEnded ? ":funded-open-ended-v2" : ":funded-publication-v1"))
     .digest("hex");
 }
 let metadata = {};

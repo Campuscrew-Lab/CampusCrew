@@ -310,8 +310,10 @@ impl CampusCrewEscrow {
         if organizer == Self::resolver(env.clone())
             || budget <= 0
             || budget > MAX_AMOUNT
-            || expires_at <= now
-            || expires_at > now + 7 * DAY
+            // Zero means the funded listing stays open until its owner assigns
+            // a provider or cancels it. Nonzero values remain supported for
+            // older/explicitly time-limited publications.
+            || (expires_at != 0 && (expires_at <= now || expires_at > now + 7 * DAY))
         {
             panic_with_error!(&env, Error::InvalidTerms);
         }
@@ -334,7 +336,7 @@ impl CampusCrewEscrow {
         if publication.state != PublicationState::Open {
             panic_with_error!(&env, Error::InvalidState);
         }
-        if now >= publication.expires_at {
+        if publication.expires_at != 0 && now >= publication.expires_at {
             panic_with_error!(&env, Error::DeadlinePassed);
         }
         if amount <= 0 || amount > publication.budget {
@@ -346,7 +348,13 @@ impl CampusCrewEscrow {
             publication.organizer.clone(),
             provider,
             soroban_sdk::vec![&env, (publication.organizer.clone(), amount)],
-            publication.expires_at,
+            // Application availability is controlled by the publication.
+            // Once assigned, the provider has one day to accept the booking.
+            if publication.expires_at == 0 {
+                now + DAY
+            } else {
+                publication.expires_at
+            },
             work_deadline,
         );
         let mut booking = load(&env, &id);

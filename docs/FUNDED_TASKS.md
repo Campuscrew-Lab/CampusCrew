@@ -10,9 +10,17 @@ This is a new escrow protocol. The existing Testnet contract cannot reserve a bu
 4. Providers quote at or below the funded budget. The owner chooses an offer. Selection locks the scope and offer, then **Confirm provider & assign budget** signs `assign`. This assigns the existing deposit; it does not charge the owner USDC again.
 5. For a 5 test USDC budget and a 4 test USDC quote, assignment keeps 4 in the booking and returns 1 to the owner atomically. The provider then accepts, works and submits completion. Existing approval, two-day fallback, dispute and refund rules continue.
 
-The pilot currently gives publication, assignment and provider acceptance a shared 24-hour deadline. Expiry closes applications; it never pays the provider automatically or confiscates the deposit. An unassigned deposit remains refundable. An assigned but unaccepted booking uses the booking cancellation/refund controls. Work and completion review have their own deadlines.
+New task publications stay open until the owner selects a provider or cancels the task and reclaims the deposit. Once a provider is selected, that booking has a separate acceptance deadline; work and completion review have their own deadlines.
+
+The application window and Stellar storage lifetime are different. The listing does not expire after 24 hours, but Stellar only keeps unused contract records active for a limited period (currently extended to about 90 days). If an untouched listing remains open long enough for its record to be archived, the USDC is still held by the contract; it is not automatically refunded. The record must first be restored on-chain, then the owner can cancel and reclaim the deposit. The app does not yet provide that restoration flow, so truly long-lived listings need that recovery feature before production use.
 
 The owner and provider may each pay Stellar network fees for wallet-approved transactions. A fee in XLM is separate from the test USDC budget.
+
+### Current Testnet publication fee
+
+The deployed funded-posting contract extends each new publication record for 90 days. A live simulation on December 2 estimated about **83.7 test XLM** to publish a 0.99 test USDC task; a plain USDC transfer in the same test estimated about 0.024 XLM. The app now requires explicit approval of an XLM fee cap above 10 XLM and refuses estimates above 100 XLM. Declining creates no payment intent and moves no funds. The wallet still shows and authorizes the final transaction.
+
+This is acceptable only for a Testnet pilot with free test XLM. Before Mainnet, redesign the record lifetime and archival recovery so unassigned deposits can always be reclaimed, then redeploy and measure fees again. Do not remove the fee ceiling to hide the storage cost.
 
 ## Withdrawal and removal
 

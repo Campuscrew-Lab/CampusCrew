@@ -52,6 +52,12 @@ input, select, textarea { min-width: 0; }
 
 .button-primary { background: var(--primary); color: white; }
 .button-primary:hover { background: var(--primary-hover); }
+.button-danger { background:#fff4f2; border-color:#f1c8c2; color:#a83e35; }
+.button-danger:hover { background:#ffe9e5; }
+.action-toast { width:min(440px,calc(100vw - 32px)); padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--ink); box-shadow:0 16px 48px #2115372e; }
+.action-toast p { margin:0 0 13px; font-size:13px; line-height:1.55; }
+.action-toast > div { display:flex; justify-content:flex-end; gap:8px; }
+.action-toast .button { min-height:38px; padding:0 13px; }
 .button-secondary, .button-icon { background: var(--surface); border-color: var(--control-line); }
 .button-secondary:hover, .button-icon:hover { background: var(--primary-wash); }
 .button-icon { width: 42px; padding: 0; }

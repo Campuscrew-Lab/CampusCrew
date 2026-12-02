@@ -206,7 +206,7 @@ export function RequestDialog({
                     >
                       <strong>Your budget is held in escrow.</strong>
                       <span>Providers can quote up to your budget; unused USDC returns when you assign one.</span>
-                      <span>Applications close after 24 hours. Remove an unassigned task to reclaim its deposit.</span>
+                      <span>Your task stays open until you assign a provider or remove it to reclaim the deposit.</span>
                       <span>Wallet approvals also use test XLM for network fees.</span>
                     </div>
                   </aside>

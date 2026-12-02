@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Contract, Networks, rpc, scValToNative } from "@stellar/stellar-sdk";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { checkStellarDatabase } from "../auth/stellar-session";
-import { PilotError } from "../pilot-error";
+import { FeeApprovalRequired, PilotError } from "../pilot-error";
 import { getFundedPostingConfig } from "./escrow-config";
 import { readWalletBalance } from "./stellar-balance";
 import {
@@ -16,6 +16,7 @@ import {
   assertPublication,
   buildPublicationTransaction,
   publicationLedgerKey,
+  publicationFeeApproval,
   type PublicationTerms,
 } from "./publication";
 import type { PilotMutation } from "../types/pilot";
@@ -136,6 +137,7 @@ async function readIntent(wallet: string, id: string) {
 export async function preparePublication(
   wallet: string,
   draft: Extract<PilotMutation, { action: "post" }>,
+  maxFeeStroops?: number,
 ) {
   const config = configured(),
     db = getSupabaseAdmin();
@@ -188,10 +190,12 @@ export async function preparePublication(
     requestId: draft.requestId,
     wallet,
     budget: draft.budget,
-    deadline: Math.floor(Date.now() / 1000) + 86400,
+    // Zero is the contract's open-ended publication sentinel. The owner
+    // closes the funded listing by assigning a provider or cancelling it.
+    deadline: 0,
     contract: config.contract,
   };
-  return prepare(wallet, t, "publish", draft);
+  return prepare(wallet, t, "publish", draft, maxFeeStroops);
 }
 export async function preparePublicationCancellation(
   wallet: string,
@@ -239,6 +243,7 @@ async function prepare(
   t: PublicationTerms,
   operation: "publish" | "cancel",
   draft: Extract<PilotMutation, { action: "post" }>,
+  maxFeeStroops?: number,
 ) {
   const server = client(),
     account = await server.getAccount(wallet),
@@ -255,10 +260,16 @@ async function prepare(
       409,
     );
   const prepared = rpc.assembleTransaction(transaction, simulation).build();
-  if (Number(prepared.fee) > 100000000)
+  const feeApproval = publicationFeeApproval(prepared.fee, maxFeeStroops);
+  if (feeApproval.kind === "blocked")
     throw new PilotError(
-      "The estimated network fee is unusually high. Try again later.",
+      "The estimated Testnet fee exceeds the 100 XLM safety limit. No payment was taken.",
       409,
+    );
+  if (feeApproval.kind === "approval")
+    throw new FeeApprovalRequired(
+      `This task needs an estimated ${(Number(prepared.fee) / 10_000_000).toFixed(2)} test XLM network fee because the contract keeps its task record for 90 days. Approve up to ${feeApproval.maxFeeStroops / 10_000_000} test XLM before your wallet opens? This fee is separate from your test USDC budget.`,
+      feeApproval.maxFeeStroops,
     );
   const id = randomUUID(),
     hash = Buffer.from(prepared.hash()).toString("hex"),

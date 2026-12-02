@@ -10,7 +10,7 @@ import {
   submitPublication,
   syncPublication,
 } from "@/features/book-one/services/publication-server";
-import { PilotError } from "@/features/book-one/pilot-error";
+import { FeeApprovalRequired, PilotError } from "@/features/book-one/pilot-error";
 export async function POST(request: Request) {
   const headers = { "Cache-Control": "private, no-store" };
   try {
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     const v = parsed.data;
     const result =
       v.action === "prepare"
-        ? await preparePublication(user.wallet, v.draft)
+        ? await preparePublication(user.wallet, v.draft, v.maxFeeStroops)
         : v.action === "prepare-cancel"
           ? await preparePublicationCancellation(user.wallet, v.requestId)
           : v.action === "submit"
@@ -35,6 +35,9 @@ export async function POST(request: Request) {
   } catch (e) {
     return NextResponse.json(
       {
+        ...(e instanceof FeeApprovalRequired
+          ? { maxFeeStroops: e.maxFeeStroops }
+          : {}),
         error:
           e instanceof PilotError
             ? e.message

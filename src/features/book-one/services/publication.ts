@@ -18,10 +18,24 @@ export type PublicationTerms = {
   deadline: number;
   contract: string;
 };
+
+// The published Testnet contract rents each task record for 90 days. Keep a
+// hard ceiling, but require a fresh, explicit approval above the normal fee.
+export function publicationFeeApproval(fee: string, approvedMax?: number) {
+  const stroops = BigInt(fee);
+  const hardLimit = 1_000_000_000n; // 100 test XLM
+  const normalLimit = 100_000_000n; // 10 test XLM
+  if (stroops > hardLimit) return { kind: "blocked" as const };
+  if (stroops > normalLimit && (approvedMax === undefined || stroops > BigInt(approvedMax))) {
+    const maxFeeStroops = Number(((stroops + 9_999_999n) / 10_000_000n) * 10_000_000n);
+    return { kind: "approval" as const, maxFeeStroops };
+  }
+  return { kind: "allowed" as const };
+}
 export const publicationSchema = z.object({
   organizer: z.string(),
   budget: z.bigint().positive(),
-  expires_at: z.bigint().positive(),
+  expires_at: z.bigint().nonnegative(),
   state: z.tuple([z.enum(["Open", "Assigned", "Cancelled"])]),
 });
 export function assertPublication(terms: PublicationTerms, value: unknown) {

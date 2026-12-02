@@ -343,7 +343,10 @@ a.application-name:hover { text-decoration: underline; }
 .edit-task-context summary { color:var(--primary-ink); cursor:pointer; font-weight:700; }
 .edit-task-context > strong { display:block; margin-top:12px; color:var(--ink); }
 .edit-task-context p { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; margin-top:8px; }
-.edit-task-button { margin-top:12px; font-size:12px; }
+.task-owner-actions { display:flex; flex-wrap:wrap; gap:9px; margin:14px 0 4px; }
+.task-owner-actions .button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 14px; border-radius:11px; font-size:12px; font-weight:700; }
+.task-edit-action { color:var(--primary-ink); }
+.task-remove-action { margin-left:auto; }
 .task-edit-time, .application-edit-time { display:block; margin-top:9px; color:var(--muted); font-size:10px; }
 .task-changed-notice { color:#78501a; background:#fbf1de; padding:12px; border-radius:9px; font-size:12px; line-height:1.7; }
 .application-edit-actions { display:grid; gap:12px; margin-top:12px; justify-items:start; }

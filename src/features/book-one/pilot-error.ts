@@ -3,3 +3,9 @@ export class PilotError extends Error {
     super(message);
   }
 }
+
+export class FeeApprovalRequired extends PilotError {
+  constructor(message: string, public maxFeeStroops: number) {
+    super(message, 428);
+  }
+}

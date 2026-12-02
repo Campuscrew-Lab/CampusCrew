@@ -5,6 +5,7 @@ import { UserAvatar } from "@/components/shared/user-avatar";
 import { disablePhonePush } from "@/components/shared/pwa-controls";
 import { Bell, CircleUserRound, Wallet } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import { Networks } from "@creit.tech/stellar-wallets-kit/types";
 import { BookOneBoard } from "./board";
 import { createSnapshotLoader } from "@/features/book-one/services/snapshot-loader";
@@ -12,7 +13,8 @@ import { useLiveSnapshot } from "./hooks/use-live-snapshot";
 import { getStellarWallet } from "@/features/book-one/auth/pilot-wallet";
 import { signPreparedWalletTransaction } from "@/features/book-one/auth/wallet-signing";
 import { PilotDialog, type PilotPanel } from "./pilot-dialog";
-import { PilotError } from "./pilot-error";
+import { FeeApprovalRequired, PilotError } from "./pilot-error";
+import { confirmToast } from "@/components/shared/confirm-toast";
 import type { PublicationResult } from "./types/publication";
 import type {
   EntryIntent,
@@ -59,6 +61,8 @@ async function api<T>(
     body: body ? JSON.stringify(body) : undefined,
   });
   const result = await response.json().catch(() => null);
+  if (response.status === 428 && Number.isSafeInteger(result?.maxFeeStroops))
+    throw new FeeApprovalRequired(result.error, result.maxFeeStroops);
   if (!response.ok || !result)
     throw new PilotError(
       result?.error ?? "CampusCrew could not load. Try again shortly.",
@@ -239,6 +243,7 @@ export function PilotBoard() {
 
   async function saveProfile(next: PilotProfile) {
     await api("/api/book-one", "POST", { action: "profile", profile: next });
+    if (!profile) posthog.capture("user_registered");
     finishSetup(await load(true));
   }
 
@@ -323,12 +328,27 @@ export function PilotBoard() {
       { address } = await kit.getAddress();
     if (address !== account.wallet)
       throw new PilotError("Reconnect the wallet you signed in with.", 409);
-    const prepared = await api<{
+    type PreparedPublication = {
       intentId: string;
       xdr: string;
       wallet: string;
       networkPassphrase: string;
-    }>("/api/stellar/publication", "POST", input);
+    };
+    let prepared: PreparedPublication;
+    try {
+      prepared = await api<PreparedPublication>(
+        "/api/stellar/publication", "POST", input,
+      );
+    } catch (error) {
+      if (!(error instanceof FeeApprovalRequired) || input.action !== "prepare")
+        throw error;
+      if (!(await confirmToast(error.message, `Continue (max ${Math.ceil(error.maxFeeStroops / 10_000_000) / 100} XLM)`)))
+        throw new PilotError("Funding cancelled. No payment was taken.", 409);
+      prepared = await api<PreparedPublication>(
+        "/api/stellar/publication", "POST",
+        { ...input, maxFeeStroops: error.maxFeeStroops },
+      );
+    }
     try {
       if (
         prepared.wallet !== address ||

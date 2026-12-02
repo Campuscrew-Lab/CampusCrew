@@ -11,6 +11,7 @@ import {
   MapPin,
   Send,
   Wallet,
+  Trash2,
 } from "lucide-react";
 import { ApplicationCard } from "./application-card";
 import { BookingExperiencePanel } from "./booking-experience";
@@ -38,7 +39,6 @@ const statusTone: Record<Status, string> = {
   Open: "open",
   "Funding required": "waiting",
   Removed: "neutral",
-  Expired: "neutral",
   Closing: "waiting",
   "Awaiting assignment": "waiting",
   "Awaiting acceptance": "waiting",
@@ -101,31 +101,19 @@ export function RequestDetail({
         Posted by <strong>{job.customer}</strong>
       </div>
       {job.own && job.status === "Open" && job.revision && (
-        <button
-          className="text-button edit-task-button"
-          type="button"
-          disabled={busy}
-          onClick={onEditTask}
-        >
-          <Pencil size={14} aria-hidden="true" />
-          Edit task
-        </button>
-      )}
-      {job.own &&
-        job.lifecycleReady &&
-        !["Removed", "Closing"].includes(job.status) &&
-        (!job.accepted ||
-          (job.publication &&
-            (!job.payment?.state || job.payment.state === "Uncreated"))) && (
-          <button
-            type="button"
-            className="text-button edit-task-button"
-            disabled={busy}
-            onClick={onRemoveTask}
-          >
-            {job.publication ? "Remove task & refund budget" : "Remove task"}
+        <div className="task-owner-actions" aria-label="Task actions">
+          <button className="button button-secondary task-edit-action" type="button" disabled={busy} onClick={onEditTask}>
+            <Pencil size={15} aria-hidden="true" /> Edit task
           </button>
-        )}
+          {job.lifecycleReady &&
+            !["Removed", "Closing"].includes(job.status) &&
+            (!job.accepted || (job.publication && (!job.payment?.state || job.payment.state === "Uncreated"))) && (
+              <button type="button" className="button button-danger task-remove-action" disabled={busy} onClick={onRemoveTask}>
+                <Trash2 size={15} aria-hidden="true" /> {job.publication ? "Remove & refund" : "Remove task"}
+              </button>
+            )}
+        </div>
+      )}
       {job.publication && !job.accepted && (
         <p className="funded-task-note">
           {job.status === "Removed"
