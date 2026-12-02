@@ -512,3 +512,45 @@ test("the additional deployment cannot replace the existing contract or change t
     }
   }
 });
+
+test("pasted deployment settings accept surrounding whitespace and report invalid keys without exposing values", async () => {
+  const { getFundedPostingConfig, getFundedPostingIssue } =
+    await import("../src/features/book-one/services/escrow-config.ts");
+  const values = {
+    STELLAR_ESCROW_ENABLED: "true",
+    STELLAR_ESCROW_CONTRACT: contract,
+    STELLAR_ESCROW_WASM_HASH: "a".repeat(64),
+    STELLAR_ESCROW_RESOLVER: other.publicKey(),
+    STELLAR_FUNDED_ENABLED: " true\n",
+    STELLAR_FUNDED_CONTRACT: ` ${token}\n`,
+    STELLAR_FUNDED_WASM_HASH: ` ${"B".repeat(64)}\r\n`,
+    STELLAR_FUNDED_RESOLVER: ` ${other.publicKey()} `,
+  };
+  const saved = Object.fromEntries(Object.keys(values).map((k) => [k, process.env[k]]));
+  Object.assign(process.env, values);
+  try {
+    assert.equal(getFundedPostingIssue(), null);
+    assert.equal(getFundedPostingConfig().contract, token);
+    assert.equal(getFundedPostingConfig().wasmHash, "b".repeat(64));
+    process.env.STELLAR_FUNDED_WASM_HASH = "invalid-value";
+    assert.equal(getFundedPostingConfig(), null);
+    assert.equal(getFundedPostingIssue(), "STELLAR_FUNDED_WASM_HASH must contain exactly 64 hexadecimal characters.");
+    process.env.STELLAR_FUNDED_WASM_HASH = "b".repeat(64);
+    process.env.STELLAR_FUNDED_CONTRACT = `${token}.`;
+    assert.equal(getFundedPostingConfig(), null);
+    assert.equal(getFundedPostingIssue(), "STELLAR_FUNDED_CONTRACT is missing or invalid.");
+    process.env.STELLAR_FUNDED_CONTRACT = contract;
+    assert.equal(getFundedPostingIssue(), "STELLAR_FUNDED_CONTRACT must differ from STELLAR_ESCROW_CONTRACT.");
+    process.env.STELLAR_FUNDED_CONTRACT = token;
+    process.env.STELLAR_FUNDED_RESOLVER = provider.publicKey();
+    assert.equal(getFundedPostingConfig(), null);
+    assert.equal(getFundedPostingIssue(), "STELLAR_FUNDED_RESOLVER must match STELLAR_ESCROW_RESOLVER.");
+    process.env.STELLAR_FUNDED_ENABLED = "false";
+    assert.equal(getFundedPostingIssue(), "STELLAR_FUNDED_ENABLED must be true.");
+  } finally {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+});

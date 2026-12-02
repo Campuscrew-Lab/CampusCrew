@@ -26,6 +26,7 @@ export type PilotSnapshot = {
   account: { wallet: string; profile: PilotProfile | null } | null;
   paymentsEnabled: boolean;
   fundedPostingEnabled?: boolean;
+  fundedPostingIssue?: string | null;
   publications?: import("./publication").PublicationRecovery[];
   experienceReady?: boolean;
   notifications?: import("@/features/book-one/types/experience").ActivityNotification[];

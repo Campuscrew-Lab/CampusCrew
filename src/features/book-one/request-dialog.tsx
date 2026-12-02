@@ -100,8 +100,7 @@ export function RequestDialog({
       <form onSubmit={onSubmit}>
         {kind === "post" && !fundedPostingEnabled && (
           <p className="form-error" role="status">
-            Funded publishing is awaiting its verified Testnet deployment. No
-            payment will be requested yet.
+            Task posting is temporarily unavailable. Please try again shortly.
           </p>
         )}
         {kind === "edit-task" && initialJob?.publication && (

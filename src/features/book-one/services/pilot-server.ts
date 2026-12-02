@@ -1,5 +1,5 @@
 import "server-only";
-import { getFundedPostingConfig } from "./escrow-config";
+import { getFundedPostingConfig, getFundedPostingIssue } from "./escrow-config";
 import {
   reconcilePublications,
   publicationRecoveries,
@@ -99,6 +99,7 @@ export async function readSnapshot(
     account: user ? { wallet: user.wallet, profile: details } : null,
     paymentsEnabled: Boolean(getEscrowConfig()),
     fundedPostingEnabled: Boolean(getFundedPostingConfig()),
+    fundedPostingIssue: getFundedPostingIssue(),
     publications: user ? await publicationRecoveries(user.wallet) : [],
   };
 }
