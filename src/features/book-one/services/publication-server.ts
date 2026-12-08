@@ -183,7 +183,7 @@ export async function preparePublication(
     Number(balance.usdc) < draft.budget
   )
     throw new PilotError(
-      "Add test XLM and enough Circle test USDC to fund this budget before publishing.",
+      "Add XLM and enough Circle USDC to fund this budget before publishing.",
       409,
     );
   const t: PublicationTerms = {
@@ -256,19 +256,19 @@ async function prepare(
     rpc.Api.isSimulationRestore(simulation)
   )
     throw new PilotError(
-      "Stellar could not prepare this funding action. Check your test funds and wallet.",
+      "Stellar could not prepare this funding action. Check your demo funds and wallet.",
       409,
     );
   const prepared = rpc.assembleTransaction(transaction, simulation).build();
   const feeApproval = publicationFeeApproval(prepared.fee, maxFeeStroops);
   if (feeApproval.kind === "blocked")
     throw new PilotError(
-      "The estimated Testnet fee exceeds the 100 XLM safety limit. No payment was taken.",
+      "The estimated network fee exceeds the 100 XLM safety limit. No payment was taken.",
       409,
     );
   if (feeApproval.kind === "approval")
     throw new FeeApprovalRequired(
-      `This task needs an estimated ${(Number(prepared.fee) / 10_000_000).toFixed(2)} test XLM network fee because the contract keeps its task record for 90 days. Approve up to ${feeApproval.maxFeeStroops / 10_000_000} test XLM before your wallet opens? This fee is separate from your test USDC budget.`,
+      `This task needs an estimated ${(Number(prepared.fee) / 10_000_000).toFixed(2)} XLM network fee because the contract keeps its task record for 90 days. Approve up to ${feeApproval.maxFeeStroops / 10_000_000} XLM before your wallet opens? This fee is separate from your USDC budget.`,
       feeApproval.maxFeeStroops,
     );
   const id = randomUUID(),

@@ -19,6 +19,7 @@ import {
 import { categories, price, type Category, type Job } from "./model";
 import { CategoryIcon } from "./category-icon";
 import "./discovery.css";
+import "./home-showcase.css";
 
 type HomeProps = {
   jobs: Job[];
@@ -44,6 +45,7 @@ export function Home({ jobs, onPost, onBrowse, onTask }: HomeProps) {
   const available = jobs.filter((job) => job.status === "Open");
   return (
     <div className="discovery-page home-page">
+      <div className="home-showcase">
       <section
         className="home-hero"
         aria-labelledby="home-title"
@@ -57,29 +59,29 @@ export function Home({ jobs, onPost, onBrowse, onTask }: HomeProps) {
           </div>
         </div>
         <div className="home-hero-copy">
-          <p className="home-kicker">UNIVERSITY OF NIGERIA, NSUKKA</p>
+          <p className="home-kicker"><MapPin size={12} aria-hidden="true" /> UNIVERSITY OF NIGERIA, NSUKKA</p>
           <h1 id="home-title">
-            <span className="home-title-lead">Campus task</span>
-            <br />
-            <em>marketplace.</em>
+            <span className="home-title-main">Campus task</span>
+            <em className="home-title-accent">marketplace.</em>
           </h1>
           <p>
-            Book a service, get an errand done, or find paid work around campus.
+            Get an errand done, or earn by running errands around campus.
           </p>
           <div className="home-actions">
             <button
-              className="button button-primary"
+              className="button button-primary button-edge"
               type="button"
               onClick={onPost}
             >
               <Plus size={17} aria-hidden="true" /> Post a task
             </button>
             <button
-              className="button button-secondary"
+              className="button button-secondary button-edge find-work-button"
               type="button"
+              aria-label="Find work"
               onClick={() => onBrowse()}
             >
-              Find work <ArrowRight size={17} aria-hidden="true" />
+              Find work <ArrowRight size={15} aria-hidden="true" />
             </button>
           </div>
           <p className="home-escrow-note">
@@ -107,6 +109,7 @@ export function Home({ jobs, onPost, onBrowse, onTask }: HomeProps) {
           )}
         </button>
       </section>
+      </div>
 
       <section className="home-services" aria-labelledby="services-title">
         <div className="discovery-section-heading">
@@ -146,8 +149,8 @@ export function Home({ jobs, onPost, onBrowse, onTask }: HomeProps) {
             </span>
             <h3>Post what you need</h3>
             <p>
-              Describe the service or errand, choose an area and set your budget
-              in USDC.
+              Describe your errand, choose an area and fund your budget
+              to publish.
             </p>
           </article>
           <article className="how-card">
@@ -158,7 +161,7 @@ export function Home({ jobs, onPost, onBrowse, onTask }: HomeProps) {
             </span>
             <h3>Choose who does it</h3>
             <p>
-              Compare nearby providers by price, availability and their note.
+              Compare nearby task runners by price, availability and their note.
             </p>
           </article>
           <article className="how-card">
@@ -169,8 +172,8 @@ export function Home({ jobs, onPost, onBrowse, onTask }: HomeProps) {
             </span>
             <h3>Pay when it’s done</h3>
             <p>
-              Fund the agreed booking and approve payment after the work is
-              complete.
+              Your budget is held in escrow. Review the completed work and
+              approve the payment.
             </p>
           </article>
         </div>
@@ -225,7 +228,7 @@ export function Home({ jobs, onPost, onBrowse, onTask }: HomeProps) {
               className="button button-secondary"
               onClick={onPost}
             >
-              Post a task
+              <Plus size={17} aria-hidden="true" /> Post a task
             </button>
           </div>
         )}
@@ -243,7 +246,7 @@ export function ExploreCampuses({ onOpen }: { onOpen: () => void }) {
           Find your <em>corner.</em>
         </h1>
         <p>
-          Local services work better when local means close. We’re starting with
+          Campus errands work better when help is nearby. We’re starting with
           one campus and growing from there.
         </p>
       </header>
@@ -264,18 +267,18 @@ export function ExploreCampuses({ onOpen }: { onOpen: () => void }) {
           </p>
           <p className="campus-card-description">
             A little help for life on and around campus. Connect with nearby
-            providers for everyday services.
+            task runners for everyday errands.
           </p>
           <div className="campus-highlights">
             <span>
               <Check size={14} aria-hidden="true" /> Tasks & applications
             </span>
             <span>
-              <Check size={14} aria-hidden="true" /> Testnet USDC bookings
+              <Check size={14} aria-hidden="true" /> Demo USDC bookings
             </span>
           </div>
           <button
-            className="button button-primary"
+            className="button button-primary button-edge"
             type="button"
             onClick={onOpen}
           >

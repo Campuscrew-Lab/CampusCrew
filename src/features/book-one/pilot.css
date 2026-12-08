@@ -45,8 +45,18 @@
   white-space: nowrap;
 }
 .pilot-profile-button:hover { background: var(--primary-wash); }
+@media (max-width: 760px) {
+  .pilot-profile-button { width: 44px; min-height: 44px; padding: 7px; gap: 0; align-items: center; }
+  .pilot-profile-button .pilot-profile-name { display: none; }
+}
 .pilot-profile-button .avatar { width: 30px; height: 30px; font-size: 10px; }
 .pilot-connect { white-space: nowrap; }
+.connect-mobile { display: none; }
+@media (max-width: 560px) {
+  .connect-desktop { display: none; }
+  .connect-mobile { display: inline; }
+  .workspace-actions .button { min-height: 40px; font-size: 11px; }
+}
 
 .pilot-bar {
   display: flex;

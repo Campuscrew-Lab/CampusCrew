@@ -110,7 +110,7 @@ export function ProviderLocation({ eligible }: { eligible: boolean }) {
         <LocateFixed size={21} aria-hidden="true" />
         <div>
           <h2 id="provider-location-title">Be discoverable nearby</h2>
-          <p>Let people close to you find your services.</p>
+          <p>Let people close to you find you for errands.</p>
         </div>
         <span
           className="status"
@@ -126,7 +126,7 @@ export function ProviderLocation({ eligible }: { eligible: boolean }) {
       </p>
       {!eligible && (
         <p>
-          Add a local service and coverage area to your profile to enable this.
+          Add the tasks you can help with and your coverage area to enable this.
         </p>
       )}
       {status?.sharing && status.expiresAt && (

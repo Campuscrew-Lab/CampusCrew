@@ -315,7 +315,7 @@
 .home-hero > .hero-motion-control:hover {
   background: #fff;
 }
-.home-hero[data-motion="paused"] :is(.hero-sky, .crew-flow-signal) {
+.home-hero[data-motion="paused"] :is(.hero-sky, .crew-flow-signal, .crew-flow-ring circle) {
   animation-play-state: paused;
 }
 /* Pseudo-elements must be targeted explicitly: :is() cannot select them. */
@@ -465,4 +465,56 @@
 }
 .home-page .home-hero h1 em {
   color: #3e278d;
+}
+
+/* One thin tracing ring shares the timing of its service's connector. */
+.crew-flow-node-icon {
+  border-radius: 50%;
+  border-color: #ffffffd9;
+  background: linear-gradient(145deg, #ffffffb8, #f8f5ff80);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px #fff9, 0 4px 14px #4e39770c;
+}
+.crew-flow-node-icon::after, .crew-flow-hub::after { display: none; }
+.crew-flow-ring {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  overflow: visible;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.crew-flow-ring circle {
+  stroke: #8770d5;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  animation: crew-ring-trace 18s linear infinite;
+  animation-delay: var(--service-delay);
+}
+.crew-flow-ring-through circle { animation: crew-ring-through 3s linear infinite; animation-delay: -.84s; }
+.crew-flow-shield { position: relative; }
+.crew-flow-shield .crew-flow-ring { width: calc(100% + 8px); height: calc(100% + 8px); }
+.crew-flow-hub, .crew-flow-shield, .crew-flow-outcome {
+  background: linear-gradient(145deg, #ffffffc9, #f8f5ff94);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px #fff9, 0 5px 18px #51347d09;
+}
+@keyframes crew-ring-trace {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  1% { opacity: .9; }
+  12% { stroke-dashoffset: 0; opacity: .9; }
+  16%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes crew-ring-through {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  8% { opacity: .9; }
+  82% { stroke-dashoffset: 0; opacity: .9; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crew-flow-ring circle { animation: none; stroke-dashoffset: 0; opacity: .4; }
 }

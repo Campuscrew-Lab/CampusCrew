@@ -31,7 +31,7 @@ test("wallets that support network lookup still reject Mainnet before signing", 
   const wallet = kit();
   wallet.getNetwork = async () => ({ networkPassphrase: Networks.PUBLIC });
   wallet.signTransaction = async () => assert.fail("Do not sign on the wrong network");
-  await assert.rejects(signPreparedWalletTransaction(wallet, prepared, prepared.wallet), /Testnet/);
+  await assert.rejects(signPreparedWalletTransaction(wallet, prepared, prepared.wallet), /network requested by CampusCrew/);
 });
 
 test("prepared wallet and network mismatches are rejected before wallet access", async () => {

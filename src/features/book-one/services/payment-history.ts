@@ -129,7 +129,7 @@ export function paymentCsv(records: PaymentRecord[]) {
       r.label,
       String(r.amount),
       "USDC",
-      "Stellar Testnet",
+      "Stellar demo network",
       r.recordedAt ?? "",
       r.receipt,
     ]),

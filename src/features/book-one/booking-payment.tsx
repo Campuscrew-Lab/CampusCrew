@@ -16,7 +16,7 @@ const labels = {
   create: "Create booking escrow",
   accept: "Accept booking terms",
   fund: "Secure payment",
-  release: "Approve & pay provider",
+  release: "Approve & pay task runner",
   claim: "Claim payout",
   cancel: "Cancel booking",
   refund: "Reclaim contribution",
@@ -58,22 +58,22 @@ export function BookingPayment({
                 ? "Payout is paused while the resolver reviews the dispute."
                 : state === "Submitted"
                   ? job.own
-                    ? "Review the provider's completion before approving payment."
+                    ? "Review the task runner's completion before approving payment."
                     : "Your work is submitted. Waiting for the task owner to review it."
                   : state === "Funded"
-                    ? "Payment is secured. The provider can carry out the task."
+                    ? "Payment is secured. The task runner can carry out the task."
                     : state === "Funding"
                       ? job.own
-                        ? "Your provider accepted. Secure the payment to start the work."
+                        ? "Your task runner accepted. Secure the payment to start the work."
                         : "You accepted the terms. Wait for payment to be secured before starting."
                       : state === "Proposed"
                         ? job.own
-                          ? "Waiting for the provider to accept."
+                          ? "Waiting for the task runner to accept."
                           : "Review the booking details and accept when you are ready."
                         : job.own
                           ? prefunded
-                            ? "Your budget is already in escrow. Confirm this provider to return any unused difference, then they can accept. You will not be charged USDC again."
-                            : "Create the booking escrow so your provider can accept."
+                            ? "Your budget is already in escrow. Confirm this task runner to return any unused difference, then they can accept. You will not be charged USDC again."
+                            : "Create the booking escrow so your task runner can accept."
                           : prefunded
                             ? "The task budget is secured. Waiting for the task owner to confirm this assignment."
                             : "Waiting for the task owner to prepare the booking escrow.";
@@ -96,7 +96,7 @@ export function BookingPayment({
       <div className="payment-status">
         <ShieldCheck size={19} />
         <strong>{stage.title}</strong>
-        <small>Test USDC · Stellar Testnet</small>
+        <small>USDC - Demo funds, no cash value</small>
       </div>
       <ol className="booking-progress" aria-label="Booking progress">
         {steps.map((label, i) => (
@@ -179,7 +179,7 @@ export function BookingPayment({
                     <Banknote size={16} />
                   ) : null}
                   {operation === "create" && prefunded
-                    ? "Confirm provider & assign budget"
+                    ? "Confirm task runner & assign budget"
                     : labels[operation]}
                 </button>
               ),
@@ -192,7 +192,7 @@ export function BookingPayment({
         )}
         {!enabled && !settled && (
           <p role="status">
-            Testnet payment controls are not configured on this deployment.
+            Demo payment controls are not configured on this deployment.
           </p>
         )}
       </div>
@@ -200,7 +200,7 @@ export function BookingPayment({
         <details className="payment-terms">
           <summary>Payment terms & deadlines</summary>
           <p>
-            Wallet approvals use test XLM for network fees. Accepting the terms
+            Wallet approvals use XLM for network fees. Accepting the terms
             does not transfer USDC.{" "}
             {prefunded
               ? "Your task deposit already holds the budget; confirming the assignment returns any difference to you."
@@ -220,7 +220,7 @@ export function BookingPayment({
           )}
           <p>
             The owner can approve payment as soon as work is submitted. After
-            two days, the provider can claim unless a dispute is opened.
+            two days, the task runner can claim unless a dispute is opened.
             Claiming requires a wallet approval.
           </p>
           <p>

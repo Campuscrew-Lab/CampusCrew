@@ -17,8 +17,8 @@ export type Page =
   | View
   | "Home"
   | "Explore campuses"
-  | "Find providers"
-  | "Provider profile"
+  | "Find task runners"
+  | "Task runner profile"
   | "My profile"
   | "Earnings"
   | "Notifications";

@@ -42,7 +42,7 @@ export function AdminLogin({ auth }: Props) {
           <span className="admin-login-icon">
             <LockKeyhole size={24} aria-hidden="true" />
           </span>
-          <span className="admin-login-network">Stellar Testnet</span>
+          <span className="admin-login-network">Stellar demo network</span>
         </div>
         <header className="admin-login-heading">
           <h1 id="resolver-login-title">Resolver sign-in</h1>

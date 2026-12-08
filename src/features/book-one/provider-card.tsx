@@ -13,7 +13,7 @@ export function ProviderCard({
   nearby?: NearbyProvider;
 }) {
   return (
-    <Link className="provider-card" href={"/providers/" + p.id}>
+    <Link className="provider-card" href={"/task-runners/" + p.id}>
       <UserAvatar />
       <h2>{p.name}</h2>
       <p>

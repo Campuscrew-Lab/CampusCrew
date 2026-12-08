@@ -112,10 +112,10 @@ export function RequestDialog({
         {editing && (
           <p className="edit-form-intro">
             {kind === "edit-task"
-              ? "Changes are allowed until you select a provider. Existing applicants will be asked to review the updated task."
+              ? "Changes are allowed until you select a task runner. Existing applicants will be asked to review the updated task."
               : reconfirm
                 ? "Review the updated task below. Saving confirms your offer for this version."
-                : "Update your offer before a provider is selected. Your application stays in the same task."}
+                : "Update your offer before a task runner is selected. Your application stays in the same task."}
           </p>
         )}
         {applicationForm && initialJob && (
@@ -155,7 +155,7 @@ export function RequestDialog({
                   </select>
                 </label>
                 <label>
-                  Service area
+                  Task area
                   <select name="area" defaultValue={initialJob?.area}>
                     {areas.map((item) => (
                       <option key={item}>{item}</option>
@@ -178,7 +178,7 @@ export function RequestDialog({
             <div className="budget-field">
               <div className="budget-field-heading">
                 <label htmlFor="request-amount">
-                  {taskForm ? "Budget (test USDC)" : "Proposed price (test USDC)"}
+                  {taskForm ? "Budget (USDC)" : "Proposed price (USDC)"}
                 </label>
                 {kind === "post" && (
                   <aside
@@ -204,9 +204,9 @@ export function RequestDialog({
                       role="tooltip"
                     >
                       <strong>Your budget is held in escrow.</strong>
-                      <span>Providers can quote up to your budget; unused USDC returns when you assign one.</span>
-                      <span>Your task stays open until you assign a provider or remove it to reclaim the deposit.</span>
-                      <span>Wallet approvals also use test XLM for network fees.</span>
+                      <span>Task runners can quote up to your budget; unused USDC returns when you assign one.</span>
+                      <span>Your task stays open until you assign a task runner or remove it to reclaim the deposit.</span>
+                      <span>Demo funds have no cash value. Wallet approvals also use XLM for network fees.</span>
                     </div>
                   </aside>
                 )}

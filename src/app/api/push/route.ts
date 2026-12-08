@@ -69,7 +69,7 @@ export async function POST(request: Request) {
         !url.hostname.endsWith(".push.apple.com") &&
         !url.hostname.endsWith(".notify.windows.com"))
     )
-      throw new PilotError("This push provider is not supported.", 400);
+      throw new PilotError("This push service is not supported.", 400);
     const existing = await db
       .from("campuscrew_push_subscriptions")
       .select("endpoint")

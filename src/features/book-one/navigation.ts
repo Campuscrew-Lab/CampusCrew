@@ -6,16 +6,17 @@ export const pagePaths: Record<Page, string> = {
   "Posted tasks": "/me/tasks",
   "Sent applications": "/me/applications",
   Bookings: "/me/bookings",
-  "Find providers": "/providers",
-  "Provider profile": "/providers",
+  "Find task runners": "/task-runners",
+  "Task runner profile": "/task-runners",
   "My profile": "/me/profile",
   Earnings: "/me/earnings",
   Notifications: "/me/notifications",
 };
 export function pageFromPath(path: string): Page {
-  if (path.startsWith("/providers/")) return "Provider profile";
+  path = path.replace(/^\/providers(?=\/|$)/, "/task-runners");
+  if (path.startsWith("/task-runners/")) return "Task runner profile";
   return (Object.entries(pagePaths)
-    .filter(([name]) => name !== "Provider profile")
+    .filter(([name]) => name !== "Task runner profile")
     .sort((a, b) => b[1].length - a[1].length)
     .find(
       ([, prefix]) =>

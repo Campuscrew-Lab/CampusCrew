@@ -135,7 +135,7 @@ export async function readDispute(
     address === e.organizer
       ? "Task owner"
       : address === e.provider
-        ? "Provider"
+        ? "Task runner"
         : "Resolver";
   const names = (address: string) =>
     identities.data?.find((p) => p.wallet === address)?.display_name ??

@@ -32,7 +32,7 @@ export function ApplicationCard({
             {quote.profileId ? (
               <Link
                 className="application-name"
-                href={"/providers/" + quote.profileId}
+                href={"/task-runners/" + quote.profileId}
               >
                 {quote.provider}
               </Link>
@@ -84,7 +84,7 @@ export function ApplicationCard({
           {quote.profileId && (
             <Link
               className="text-button"
-              href={"/providers/" + quote.profileId}
+              href={"/task-runners/" + quote.profileId}
             >
               View profile
             </Link>
@@ -95,7 +95,7 @@ export function ApplicationCard({
             disabled={busy || needsReview}
             onClick={() => onSelect(quote)}
           >
-            Select provider
+            Select task runner
           </button>
         </footer>
       )}

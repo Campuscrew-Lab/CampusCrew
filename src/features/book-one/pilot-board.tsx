@@ -42,7 +42,7 @@ function message(error: unknown) {
   if (/reject|denied|declined|cancel/i.test(detail))
     return "The wallet request was cancelled. You can try again.";
   if (/network|passphrase/i.test(detail))
-    return "Switch your wallet to Stellar Testnet and try again.";
+    return "Switch your wallet to the network requested by CampusCrew and try again.";
   if (/support.*signMessage|signMessage.*support/i.test(detail))
     return "Choose Freighter / Varial or xBull to sign in with a Stellar message.";
   return "That action could not be completed. Check your wallet or connection and try again.";
@@ -398,11 +398,13 @@ export function PilotBoard() {
   }
 
   const name = profile?.displayName ?? "Complete profile";
+  const firstName = profile?.displayName.trim().split(/\s+/)[0] || "Profile";
   const accountControl =
     sessionState !== "ready" ? (
       <button
         type="button"
-        className="button button-secondary pilot-connect"
+        className="button button-secondary button-edge pilot-connect"
+        aria-label={sessionState === "loading" ? "Connect wallet" : "Retry connection"}
         disabled={sessionState === "loading"}
         aria-busy={sessionState === "loading"}
         onClick={() => {
@@ -416,32 +418,37 @@ export function PilotBoard() {
         }}
       >
         <CircleUserRound size={17} aria-hidden="true" />
-        <span>
+        <span className="connect-desktop">
           {sessionState === "loading" ? "Connect wallet" : "Retry connection"}
         </span>
+        <span className="connect-mobile">{sessionState === "loading" ? "Connect" : "Retry"}</span>
       </button>
     ) : account ? (
       <button
         type="button"
         className="pilot-profile-button pilot-account"
+        aria-label={profile ? `Open profile for ${name}` : "Complete profile"}
         onClick={() => {
           setError("");
           setPanel(profile ? "account" : "profile");
         }}
       >
         <UserAvatar />
-        <span>{name}</span>
+        <span className="pilot-profile-name">{firstName}</span>
       </button>
     ) : (
       <button
         type="button"
-        className="button button-secondary pilot-connect"
+        className="button button-secondary button-edge pilot-connect"
+        aria-label="Connect wallet"
         onClick={() => {
           setError("");
           setPanel("wallet");
         }}
       >
-        <Wallet size={17} aria-hidden="true" /> <span>Connect wallet</span>
+        <Wallet size={17} aria-hidden="true" />
+        <span className="connect-desktop">Connect wallet</span>
+        <span className="connect-mobile">Connect</span>
       </button>
     );
   const unread =
@@ -466,8 +473,8 @@ export function PilotBoard() {
   const notice = (
     <div className="pilot-bar">
       <div className="pilot-funds">
-        <strong>Stellar Testnet</strong>
-        <small>Prices in test USDC</small>
+        <strong>Demo funds</strong>
+        <small>No cash value - prices in USDC</small>
       </div>
       <small className="connection-status">
         {account

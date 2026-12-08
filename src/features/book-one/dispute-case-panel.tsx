@@ -127,8 +127,8 @@ export function DisputeCasePanel({ job }: { job: Job }) {
               <h4>Resolver decision</h4>
               <p>{d.rationale}</p>
               <p>
-                Provider award: {d.amount} test USDC. Owner refund:{" "}
-                {data.refund} test USDC.
+                Task runner award: {d.amount} USDC. Owner refund:{" "}
+                {data.refund} USDC.
               </p>
               <a
                 href={"https://stellar.expert/explorer/testnet/tx/" + d.hash}

@@ -12,14 +12,14 @@ type SigningKit = {
 
 export async function signPreparedWalletTransaction(kit: SigningKit, prepared: { xdr: string; wallet: string; networkPassphrase: string }, expectedWallet: string) {
   if (prepared.wallet !== expectedWallet || prepared.networkPassphrase !== walletTestnetPassphrase) {
-    throw new Error("The prepared wallet or network did not match Stellar Testnet.");
+    throw new Error("The prepared wallet or network did not match this deployment.");
   }
   const xbull = kit.selectedModule.productId === "xbull";
   // fetchAddress opens a separate xBull connection popup; use the already-connected address.
   const { address } = await (xbull ? kit.getAddress() : kit.fetchAddress());
   if (address !== expectedWallet) throw new Error("Reconnect the wallet you signed in with.");
   if (!xbull && (await kit.getNetwork()).networkPassphrase !== walletTestnetPassphrase) {
-    throw new Error("Switch your wallet to Stellar Testnet first.");
+    throw new Error("Switch your wallet to the network requested by CampusCrew first.");
   }
   const signed = await kit.signTransaction(prepared.xdr, { address: expectedWallet, networkPassphrase: walletTestnetPassphrase });
   if (!signed.signedTxXdr || (signed.signerAddress && signed.signerAddress !== expectedWallet)) {

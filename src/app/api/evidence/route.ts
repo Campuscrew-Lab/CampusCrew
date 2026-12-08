@@ -164,7 +164,7 @@ export async function POST(request: Request) {
       )
     )
       throw new PilotError(
-        "Upload as the selected provider before completion, or as either participant during a dispute.",
+        "Upload as the selected task runner before completion, or as either participant during a dispute.",
         403,
       );
     const upload = await db.storage

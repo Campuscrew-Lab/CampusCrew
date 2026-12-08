@@ -17,23 +17,26 @@ import {
   Send,
   X,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Page } from "@/features/book-one/model";
 import { useSidebarCollapse } from "@/hooks/use-sidebar-collapse";
+import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
 import "./marketplace-shell.css";
 
 const navigation = [
   {
     label: "Marketplace",
+    icon: Compass,
     items: [
       { view: "Home", icon: House },
       { view: "Explore campuses", icon: GraduationCap },
       { view: "Browse tasks", icon: Compass },
-      { view: "Find providers", icon: Users },
+      { view: "Find task runners", icon: Users },
     ],
   },
   {
     label: "My activity",
+    icon: BriefcaseBusiness,
     items: [
       { view: "Posted tasks", icon: ClipboardList },
       { view: "Sent applications", icon: Send },
@@ -52,6 +55,39 @@ type Props = {
   children: ReactNode;
 };
 
+function NavigationLinks({ view, onNavigate, label }: {
+  view: Page;
+  onNavigate: (view: Page) => void;
+  label: string;
+}) {
+  return (
+    <nav aria-label={label}>
+      {navigation.map((group) => (
+        <div className="navigation-group" key={group.label}>
+          <p><group.icon size={14} aria-hidden="true" /><span>{group.label}</span></p>
+          {group.items.map(({ view: item, icon: Icon }) => (
+            <Link
+              href={pageHref(item)}
+              key={item}
+              className="navigation-item"
+              aria-label={item}
+              title={item}
+              aria-current={view === item ? "page" : undefined}
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigate(item);
+              }}
+            >
+              <Icon aria-hidden="true" size={18} />
+              <span>{item}</span>
+            </Link>
+          ))}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
 export function MarketplaceShell({
   view,
   onNavigate,
@@ -60,13 +96,32 @@ export function MarketplaceShell({
   logout,
   children,
 }: Props) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { open: menuOpen, setOpen: setMenuOpen, dialogRef } = useMobileNavigation();
   const sidebar = useSidebarCollapse();
 
   function navigate(next: Page) {
     onNavigate(next);
     setMenuOpen(false);
   }
+
+  const logoutControl = logout && (
+    <div className="sidebar-footer">
+      <button
+        className="navigation-item"
+        type="button"
+        aria-label="Log out"
+        title="Log out"
+        disabled={logout.pending}
+        onClick={() => {
+          setMenuOpen(false);
+          logout.run();
+        }}
+      >
+        <LogOut aria-hidden="true" size={18} />
+        <span>Log out</span>
+      </button>
+    </div>
+  );
 
   return (
     <div
@@ -89,48 +144,8 @@ export function MarketplaceShell({
             <span className="brand-mark" aria-hidden="true" />
             <span className="brand-name">Campuscrew</span>
           </button>
-          <nav aria-label="Main navigation">
-            {navigation.map((group) => (
-              <div className="navigation-group" key={group.label}>
-                <p>{group.label}</p>
-                {group.items.map(({ view: item, icon: Icon }) => (
-                  <Link
-                    href={pageHref(item)}
-                    key={item}
-                    className="navigation-item"
-                    aria-label={item}
-                    title={item}
-                    aria-current={view === item ? "page" : undefined}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      navigate(item);
-                    }}
-                  >
-                    <Icon aria-hidden="true" size={18} />
-                    <span>{item}</span>
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </nav>
-          {logout && (
-            <div className="sidebar-footer">
-              <button
-                className="navigation-item"
-                type="button"
-                aria-label="Log out"
-                title="Log out"
-                disabled={logout.pending}
-                onClick={() => {
-                  setMenuOpen(false);
-                  logout.run();
-                }}
-              >
-                <LogOut aria-hidden="true" size={18} />
-                <span>Log out</span>
-              </button>
-            </div>
-          )}
+          <NavigationLinks view={view} onNavigate={navigate} label="Main navigation" />
+          {logoutControl}
         </div>
         <button
           className="sidebar-edge"
@@ -151,6 +166,33 @@ export function MarketplaceShell({
         />
       </aside>
 
+      <dialog
+        ref={dialogRef}
+        id="mobile-navigation"
+        className="mobile-nav-sheet"
+        aria-labelledby="mobile-navigation-title"
+        onClose={() => setMenuOpen(false)}
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          if (event.clientY < bounds.top || event.clientY > bounds.bottom ||
+              event.clientX < bounds.left || event.clientX > bounds.right) {
+            setMenuOpen(false);
+          }
+        }}
+      >
+        <div className="mobile-navigation-content">
+          <div className="mobile-nav-heading">
+            <h2 id="mobile-navigation-title">Your CampusCrew</h2>
+            <button className="button button-icon" type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)}>
+              <X size={19} aria-hidden="true" />
+            </button>
+          </div>
+          <NavigationLinks view={view} onNavigate={navigate} label="Mobile navigation" />
+          {logoutControl}
+        </div>
+      </dialog>
+
       <div className="workspace-main">
         <header className="workspace-header">
           <div className="workspace-context">
@@ -158,7 +200,7 @@ export function MarketplaceShell({
               type="button"
               className="button button-icon menu-button"
               aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-              aria-controls="workspace-sidebar"
+              aria-controls="mobile-navigation"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((open) => !open)}
             >
@@ -176,8 +218,8 @@ export function MarketplaceShell({
                 "Home",
                 "Explore campuses",
                 "Browse tasks",
-                "Find providers",
-                "Provider profile",
+                "Find task runners",
+                "Task runner profile",
               ].includes(view)
                 ? "Marketplace"
                 : "My activity"}{" "}
@@ -187,15 +229,15 @@ export function MarketplaceShell({
           </div>
           <div className="workspace-actions">
             <button
+              className="button button-primary button-edge"
               type="button"
-              className="button button-primary"
               aria-label="Post a task"
               onClick={() => {
                 setMenuOpen(false);
                 onPost();
               }}
             >
-              <Plus size={18} aria-hidden="true" />{" "}
+              <Plus size={18} aria-hidden="true" />
               <span className="post-desktop">Post a task</span>
               <span className="post-mobile">Post</span>
             </button>

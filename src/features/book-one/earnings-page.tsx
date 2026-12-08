@@ -64,7 +64,7 @@ export function EarningsPage({ jobs }: { jobs: Job[] }) {
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "campuscrew-testnet-payments.csv";
+    link.download = "campuscrew-payments.csv";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -78,7 +78,7 @@ export function EarningsPage({ jobs }: { jobs: Job[] }) {
         </div>
         <span className="money-network">
           <span />
-          Stellar Testnet <span className="sr-only">Test funds only</span>
+          Stellar demo network <span className="sr-only">Demo funds - no cash value</span>
         </span>
       </header>
       <div className="money-overview">
@@ -298,7 +298,7 @@ export function EarningsPage({ jobs }: { jobs: Job[] }) {
         <footer className="ledger-footer">
           <ShieldCheck size={14} />
           <p>
-            Test funds only. Earnings show confirmed provider payouts, not your
+            Demo funds - no cash value. Earnings show confirmed task runner payouts, not your
             wallet balance. Each receipt opens on Stellar.
           </p>
         </footer>
@@ -358,7 +358,7 @@ function PaymentReceipt({
           {amount(r.amount)}
           <small>USDC</small>
         </strong>
-        <span>Stellar Testnet</span>
+        <span>Stellar demo network</span>
       </div>
       <dl className="receipt-details">
         <div>
@@ -366,7 +366,7 @@ function PaymentReceipt({
           <dd>{r.title}</dd>
         </div>
         <div>
-          <dt>{r.provider ? "Task owner" : "Provider"}</dt>
+          <dt>{r.provider ? "Task owner" : "Task runner"}</dt>
           <dd>{r.person}</dd>
         </div>
         <div>

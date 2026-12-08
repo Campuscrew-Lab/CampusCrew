@@ -205,7 +205,7 @@ export async function prepareDecision(
     rpc.Api.isSimulationRestore(simulation)
   )
     throw new PilotError(
-      "Stellar could not prepare this decision. Check test XLM and the dispute state.",
+      "Stellar could not prepare this decision. Check XLM and the dispute state.",
       409,
     );
   const ready = rpc.assembleTransaction(tx, simulation).build();

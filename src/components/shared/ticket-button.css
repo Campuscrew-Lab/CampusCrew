@@ -1,0 +1,27 @@
+.button.ticket-button {
+  --ticket-height: 42px;
+  display: inline-flex;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  white-space: nowrap;
+}
+.ticket-half { position: relative; display: inline-flex; min-height: var(--ticket-height); align-items: center; justify-content: center; background: #000; transition: transform 180ms ease; }
+.ticket-stub { min-width: 40px; flex: 0 0 auto; padding-inline: 12px; border-radius: 10px 0 0 10px; }
+.ticket-label { gap: 7px; padding-inline: 13px; border-left: 1px dashed #ffffffd9; border-radius: 0 10px 10px 0; }
+.ticket-stub::before, .ticket-stub::after { content: ""; position: absolute; z-index: 1; right: -4px; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.ticket-stub::before { top: -4px; }
+.ticket-stub::after { bottom: -4px; }
+.ticket-button:is(:hover, :focus-visible) .ticket-stub { transform: translateY(-2px) rotate(-1.5deg); }
+.ticket-button:is(:hover, :focus-visible) .ticket-label { transform: translateY(2px) rotate(.5deg); }
+.ticket-button:active .ticket-half { transform: none; background: #141414; }
+.ticket-primary .ticket-half { background: var(--primary); }
+.ticket-primary:is(:hover, :focus-visible, :active) .ticket-half { background: var(--primary-hover); }
+.ticket-button:disabled .ticket-half { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ticket-half { transition: none; }
+  .ticket-button:is(:hover, :focus-visible) .ticket-half { transform: none; }
+}

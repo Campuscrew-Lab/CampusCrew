@@ -129,7 +129,7 @@ export async function chainSnapshot(terms: EscrowTerms) {
   );
   if (!instanceEntry || instanceEntry.val.type !== "contractData")
     throw new PilotError(
-      "The escrow contract is unavailable on Stellar Testnet.",
+      "The escrow contract is unavailable on Stellar demo network.",
       503,
     );
   const instanceValue = instanceEntry.val.contractData.val;
@@ -245,7 +245,7 @@ export async function syncEscrow(wallet: string, requestId: string) {
       ? "Transaction submitted. Waiting for Stellar confirmation; the booking will update automatically."
       : failed
         ? "The transaction did not complete. Booking state has been checked; you can retry the available action."
-        : "Booking confirmed against Stellar Testnet.",
+        : "Booking confirmed against Stellar demo network.",
   };
 }
 
@@ -373,7 +373,7 @@ export async function prepareEscrow(
     !(await readWalletBalance(wallet)).hasUsdcTrustline
   ) {
     throw new PilotError(
-      "Add Circle's test USDC asset to your wallet before accepting this booking, so you can receive the payout.",
+      "Add Circle's USDC asset to your wallet before accepting this booking, so you can receive the payout.",
       409,
     );
   }
@@ -383,7 +383,7 @@ export async function prepareEscrow(
     account = await client.getAccount(wallet);
   } catch {
     throw new PilotError(
-      "Activate this wallet on Stellar Testnet with test XLM before signing a booking transaction.",
+      "Activate this wallet on Stellar demo network with XLM before signing a booking transaction.",
       409,
     );
   }
@@ -397,7 +397,7 @@ export async function prepareEscrow(
     );
   if (!rpc.Api.isSimulationSuccess(simulation))
     throw new PilotError(
-      "Stellar could not prepare this action. Check your test XLM, test USDC and trustline.",
+      "Stellar could not prepare this action. Check your XLM, USDC and trustline.",
       409,
     );
   const prepared = rpc.assembleTransaction(transaction, simulation).build();

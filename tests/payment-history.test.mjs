@@ -123,7 +123,7 @@ test("payment totals preserve USDC precision and CSV export neutralizes spreadsh
   );
   assert.match(csv, /"' =HYPERLINK/);
   assert.match(csv, /""https:\/\/example.com""/);
-  assert.match(csv, /Stellar Testnet/);
+  assert.match(csv, /Stellar demo network/);
 });
 const deferred = () => {
   let resolve, reject;

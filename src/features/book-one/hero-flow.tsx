@@ -34,6 +34,14 @@ const services: { category: Category; x: number; y: number; route: string }[] =
     },
   ];
 
+function FlowRing({ through = false }: { through?: boolean }) {
+  return (
+    <svg className={`crew-flow-ring${through ? " crew-flow-ring-through" : ""}`} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <circle cx="50" cy="50" r="47" pathLength="100" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
 // A conceptual illustration: no account, balance or booking activity is fabricated.
 // Six service signals reach the hub in turn; each arrival continues through escrow.
 export function HeroFlow() {
@@ -96,6 +104,7 @@ export function HeroFlow() {
           }
         >
           <span className="crew-flow-node-icon">
+            <FlowRing />
             <CategoryIcon category={category} />
           </span>
           <span className="crew-flow-node-label">{category}</span>
@@ -110,6 +119,7 @@ export function HeroFlow() {
       </div>
       <div className="crew-flow-escrow" aria-hidden="true">
         <span className="crew-flow-shield">
+          <FlowRing through />
           <ShieldCheck size={23} />
         </span>
         <span>USDC escrow</span>

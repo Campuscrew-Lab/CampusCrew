@@ -176,10 +176,10 @@ export function RequestDetail({
           <div className="booking-person">
             <div>
               <span className="booking-person-label">
-                {job.own ? "Selected provider" : "Task owner"}
+                {job.own ? "Selected task runner" : "Task owner"}
               </span>
               {job.own && booking.profileId ? (
-                <Link href={"/providers/" + booking.profileId}>
+                <Link href={"/task-runners/" + booking.profileId}>
                   {booking.provider}
                 </Link>
               ) : (
@@ -229,7 +229,7 @@ export function RequestDetail({
           </summary>
           {job.quotes.length === 0 && (
             <p className="empty-message">
-              Applications will appear here as providers respond.
+              Applications will appear here as task runners respond.
             </p>
           )}
           {job.quotes.map((quote) => (
@@ -260,7 +260,7 @@ export function RequestDetail({
                 : job.status === "Open"
                   ? "Sent"
                   : job.accepted
-                    ? "Another provider selected"
+                    ? "Another task runner selected"
                     : "Task closed"}
             </span>
           </h3>

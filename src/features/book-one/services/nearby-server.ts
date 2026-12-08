@@ -9,7 +9,7 @@ const missing = ["42P01", "42883", "PGRST202", "PGRST205"];
 function check(error: { code: string; message: string } | null) {
   if (error && missing.includes(error.code))
     throw new PilotError(
-      "Nearby discovery is being set up. You can still browse providers by service and area.",
+      "Nearby discovery is being set up. You can still browse task runners by task category and area.",
       503,
     );
   checkStellarDatabase(error);

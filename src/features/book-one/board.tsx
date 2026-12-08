@@ -41,11 +41,11 @@ const viewCopy: Record<View, { title: string; introduction: string }> = {
   "Browse tasks": {
     title: "Campus tasks",
     introduction:
-      "Book local services on your own or with neighbours. Built on Stellar.",
+      "Get campus errands done and earn as a task runner. Payments protected by Stellar escrow.",
   },
   "Posted tasks": {
     title: "Posted tasks",
-    introduction: "Review applications and choose a provider for your task.",
+    introduction: "Review applications and choose a task runner for your task.",
   },
   "Sent applications": {
     title: "Sent applications",
@@ -285,8 +285,8 @@ export function BookOneBoard({ live }: { live: LiveBoardActions }) {
       navigate("Bookings", job.id);
       setNotice(
         job.publication
-          ? "Provider selected. Confirm the assignment to return any unused budget, then the provider accepts."
-          : "Provider selected. Review the booking before funding.",
+          ? "Task runner selected. Confirm the assignment to return any unused budget, then the task runner accepts."
+          : "Task runner selected. Review the booking before funding.",
       );
     });
   }
@@ -447,8 +447,8 @@ export function BookOneBoard({ live }: { live: LiveBoardActions }) {
 
   const privatePage = pathname.startsWith("/me/");
   const extraPage = [
-    "Find providers",
-    "Provider profile",
+    "Find task runners",
+    "Task runner profile",
     "My profile",
     "Earnings",
     "Notifications",

@@ -34,7 +34,7 @@ export function ProviderDiscovery({
   );
   const working = nearby.loading || nearby.locating;
   return (
-    <section className="provider-discovery" aria-label="Find providers">
+    <section className="provider-discovery" aria-label="Find task runners">
       <div className="nearby-discovery-controls">
         <button
           type="button"
@@ -56,7 +56,7 @@ export function ProviderDiscovery({
         {nearby.active && (
           <button type="button" className="text-button" onClick={nearby.clear}>
             <X size={15} aria-hidden="true" />
-            Show all providers
+            Show all task runners
           </button>
         )}
         {!wallet && <small>Sign in to use nearby search.</small>}
@@ -74,17 +74,17 @@ export function ProviderDiscovery({
       )}
       <div className="provider-search">
         <input
-          aria-label="Search providers"
+          aria-label="Search task runners"
           placeholder="Search skills or names"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <select
-          aria-label="Filter provider service"
+          aria-label="Filter task category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
         >
-          <option value="">All services</option>
+          <option value="">All task categories</option>
           {categories.map((c) => (
             <option key={c}>{c}</option>
           ))}
@@ -103,7 +103,7 @@ export function ProviderDiscovery({
           </select>
         ) : (
           <select
-            aria-label="Filter provider area"
+            aria-label="Filter task runner area"
             value={area}
             onChange={(e) => setArea(e.target.value)}
           >
@@ -117,7 +117,7 @@ export function ProviderDiscovery({
       {nearby.active && nearby.loading && (
         <p className="nearby-explanation" role="status">
           <RefreshCw size={14} aria-hidden="true" />
-          Updating nearby providers…
+          Updating nearby task runners…
         </p>
       )}
       <div className="provider-grid">
@@ -135,12 +135,12 @@ export function ProviderDiscovery({
           <h2>
             {nearby.active
               ? "No nearby matches right now"
-              : "No matching providers yet"}
+              : "No matching task runners yet"}
           </h2>
           <p>
             {nearby.active
-              ? "Try a wider distance or show all providers. Only people who recently enabled nearby visibility appear here."
-              : "Try another service, area or search term."}
+              ? "Try a wider distance or show all task runners. Only people who recently enabled nearby visibility appear here."
+              : "Try another task category, area or search term."}
           </p>
         </div>
       )}

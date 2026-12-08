@@ -13,7 +13,7 @@ export function ReputationLine({ stats }: { stats?: Reputation }) {
         <span>No reviews yet</span>
       )}
       <span>{stats?.completed ?? 0} completed</span>
-      <small>Testnet activity</small>
+      <small>Demo activity</small>
     </div>
   );
 }

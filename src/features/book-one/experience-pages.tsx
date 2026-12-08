@@ -40,7 +40,7 @@ export function ExperiencePage({
     [loading, setLoading] = useState(true);
   useEffect(() => {
     let active = true;
-    if (["Find providers", "Provider profile", "My profile"].includes(page)) {
+    if (["Find task runners", "Task runner profile", "My profile"].includes(page)) {
       const target =
         page === "My profile"
           ? "me"
@@ -112,11 +112,11 @@ export function ExperiencePage({
         <div>
           <p className="discovery-eyebrow">UNN / Nsukka</p>
           <h1>
-            {page === "Find providers"
+            {page === "Find task runners"
               ? "Find local help"
               : page === "My profile"
                 ? "My profile"
-                : "Provider profile"}
+                : "Task runner profile"}
           </h1>
         </div>
         {page === "My profile" && (
@@ -131,7 +131,7 @@ export function ExperiencePage({
         </p>
       )}
       {loading && <p role="status">Getting profiles...</p>}
-      {page === "Find providers" ? (
+      {page === "Find task runners" ? (
         <ProviderDiscovery
           key={wallet ?? "public"}
           providers={providers}
@@ -153,7 +153,7 @@ export function ExperiencePage({
               ))}
             </div>
             <p>
-              Coverage: {profile.coverage.join(", ") || "Not offering services"}
+              Coverage: {profile.coverage.join(", ") || "Not currently taking tasks"}
             </p>
             <ReputationLine stats={profile.stats} />
             <div className="profile-metrics">
@@ -165,11 +165,10 @@ export function ExperiencePage({
               </span>
             </div>
             <p className="privacy-note">
-              Wallet ownership proven. Campus affiliation and professional
-              skills have not been independently verified. All displayed
-              activity is from Testnet.
+              Wallet ownership proven. Student status has not been independently
+              verified. Displayed bookings use demo funds with no cash value.
             </p>
-            {page === "Provider profile" && (
+            {page === "Task runner profile" && (
               <button className="button button-primary" onClick={onPost}>
                 Post a task
               </button>
@@ -185,7 +184,7 @@ export function ExperiencePage({
             )}
             {profile.reviews.map((r) => (
               <article key={r.id}>
-                <strong>{"★".repeat(r.stars)} / Testnet booking</strong>
+                <strong>{"★".repeat(r.stars)} / Demo booking</strong>
                 <p>{r.comment || "No written comment."}</p>
                 <small>{new Date(r.createdAt).toLocaleDateString()}</small>
               </article>

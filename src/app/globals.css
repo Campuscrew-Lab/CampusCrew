@@ -1,7 +1,9 @@
 :root {
   color-scheme: light;
   --font-ui: "Plus Jakarta Sans Variable", system-ui, sans-serif;
-  --font-display: "EB Garamond Variable", Georgia, serif;
+  --font-display: "TASA Orbiter Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-hero: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-hero-accent: "EB Garamond Variable", Georgia, serif;
   --brand: #6659df;
   --lavender: #e3e1ef;
   --primary: #5144c9;

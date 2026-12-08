@@ -58,7 +58,7 @@ export function bookingProgress(
                       : state === "Funding"
                         ? "Accepted · awaiting funding"
                         : state === "Proposed"
-                          ? "Awaiting provider acceptance"
-                          : "Provider selected",
+                          ? "Awaiting task runner acceptance"
+                          : "Task runner selected",
   };
 }

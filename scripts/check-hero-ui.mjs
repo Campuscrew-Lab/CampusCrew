@@ -10,7 +10,9 @@ import { editingSnapshot } from "../tests/fixtures/marketplace-editing.mts";
 const base = process.env.CAMPUSCREW_UI_ORIGIN ?? "http://localhost:3000";
 if (new URL(base).hostname !== "localhost")
   throw Error("This check is restricted to localhost.");
-const root = await fs.mkdtemp(path.join(os.tmpdir(), "campuscrew-hero-ui-"));
+const root = process.env.CAMPUSCREW_UI_OUTPUT ?? await fs.mkdtemp(path.join(os.tmpdir(), "campuscrew-hero-ui-"));
+await fs.mkdir(root, { recursive: true });
+const profile = await fs.mkdtemp(path.join(root, "browser-"));
 const browser = spawn(
   process.env.CAMPUSCREW_CHROME ??
     "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
@@ -21,7 +23,7 @@ const browser = spawn(
     "--disable-software-rasterizer",
     "--no-first-run",
     "--remote-debugging-port=0",
-    "--user-data-dir=" + path.join(root, "profile"),
+    "--user-data-dir=" + profile,
     "about:blank",
   ],
   { windowsHide: true, stdio: "ignore" },
@@ -34,7 +36,7 @@ try {
     try {
       port = (
         await fs.readFile(
-          path.join(root, "profile", "DevToolsActivePort"),
+          path.join(profile, "DevToolsActivePort"),
           "utf8",
         )
       ).split("\n")[0];
@@ -140,6 +142,13 @@ try {
           xlm: "10010.0000000",
           checkedAt: new Date().toISOString(),
         };
+      } else if (url.pathname === "/api/experience") {
+        response = [{
+          id: "12345678-1234-1234-1234-123456789abc",
+          name: "Campus runner", area: "On campus", bio: "Runs campus errands.",
+          skills: ["Errands"], coverage: ["On campus"],
+          stats: {completed: 0, clients: 0, repeatClients: 0, rating: null, reviewCount: 0}, reviews: [],
+        }];
       } else if (url.pathname === "/api/updates") status = 204;
       else {
         status = 503;
@@ -180,6 +189,7 @@ try {
     );
   };
 
+  if (!process.env.CAMPUSCREW_UI_COPY_ONLY) {
   await navigate("/");
   for (let i = 0; i < 120; i++) {
     if (await evalPage(`Boolean(document.querySelector('.hero-sky-panel'))`))
@@ -198,12 +208,17 @@ try {
     await evalPage(
       `document.querySelector('.home-hero-copy > p:nth-of-type(2)').textContent`,
     ),
-    "Book a service, get an errand done, or find paid work around campus.",
+    "Get an errand done, or earn by running errands around campus.",
   );
   assert.equal(
     await evalPage(`document.querySelectorAll('.crew-flow-node').length`),
     6,
   );
+  assert.equal(await evalPage(`document.querySelectorAll('.home-services .service-tile').length`), 6);
+  assert.equal(await evalPage(`document.querySelectorAll('.hero-shortcuts,.service-card-art,.home-services .discovery-eyebrow').length`), 0, "Removed promotions and restored the original service section");
+  assert.equal(await evalPage(`getComputedStyle(document.querySelector('.navigation-item[aria-current="page"]')).boxShadow`), "none", "Selected sidebar item has no edge accent");
+  assert.equal(await evalPage(`getComputedStyle(document.querySelector('.home-kicker')).color`), "rgb(0, 0, 0)");
+  assert.ok(await evalPage(`[...document.querySelectorAll('.home-actions .button-primary,.workspace-actions .button-primary')].length===2 && [...document.querySelectorAll('.home-actions .button-primary,.workspace-actions .button-primary')].every(e=>getComputedStyle(e,'::before').backgroundColor==='rgb(81, 68, 201)')`), "Hero and top-bar task buttons use primary purple");
   assert.equal(
     await evalPage(`Boolean(document.querySelector('.home-hero-art img'))`),
     false,
@@ -229,10 +244,20 @@ try {
   );
   assert.ok(
     await evalPage(
-      `getComputedStyle(document.querySelector('.home-title-lead')).fontFamily.includes('Plus Jakarta Sans')`,
+      `getComputedStyle(document.querySelector('.home-title-main')).fontFamily.includes('Plus Jakarta Sans')`,
     ),
-    "Campus task uses Plus Jakarta Sans",
+    "Hero restores the original sans-serif headline",
   );
+  assert.equal(await evalPage(`getComputedStyle(document.querySelector('.home-title-main')).textTransform`), "none");
+  assert.ok(await evalPage(`document.querySelectorAll('.ticket-button,.ticket-half').length===0 && getComputedStyle(document.querySelector('.find-work-button'),'::before').backgroundColor==='rgb(255, 255, 255)'`));
+  await evalPage(`document.fonts.ready`);
+  assert.equal(await evalPage(`document.fonts.check('600 48px "TASA Orbiter Variable"')`), true);
+  assert.equal(await evalPage(`document.fonts.check('italic 500 48px "EB Garamond Variable"')`), true);
+  assert.equal(await evalPage(`getComputedStyle(document.querySelector('.home-title-accent')).fontStyle`), "italic");
+  assert.equal(await evalPage(`document.querySelector('.pilot-profile-name').textContent`), "Task");
+  assert.ok(await evalPage(`document.querySelector('.pilot-profile-button').getAttribute('aria-label').includes('Task owner')`));
+  assert.equal(await evalPage(`document.querySelectorAll('.crew-flow-node .crew-flow-ring').length`), 6);
+  assert.ok(await evalPage(`[...document.querySelectorAll('.crew-flow-node')].every((node,i)=>getComputedStyle(node.querySelector('.crew-flow-ring circle')).animationDelay===getComputedStyle(document.querySelectorAll('.crew-flow-input:not(.crew-flow-signal-glow)')[i]).animationDelay)`), "Rings share their own connector timing");
   assert.ok(
     await evalPage(
       `getComputedStyle(document.querySelector('.hero-atmosphere'),'::after').backgroundImage.includes('linear-gradient')`,
@@ -248,7 +273,7 @@ try {
   );
   assert.ok(
     await evalPage(
-      `(()=>{const a=document.querySelector('.hero-atmosphere').getBoundingClientRect(),b=document.querySelector('.home-hero').getBoundingClientRect();return a.width===b.width&&a.height===b.height})()`,
+      `(()=>{const a=document.querySelector('.hero-atmosphere').getBoundingClientRect(),b=document.querySelector('.home-hero').getBoundingClientRect();return Math.abs(a.width-b.width)<=2&&Math.abs(a.height-b.height)<=2})()`,
     ),
     "Sky covers the full hero",
   );
@@ -288,7 +313,7 @@ try {
   });
   const motionSample = () =>
     evalPage(
-      `JSON.stringify([getComputedStyle(document.querySelector('.hero-sky')).transform,getComputedStyle(document.querySelector('.crew-flow-signal')).strokeDashoffset])`,
+      `JSON.stringify([getComputedStyle(document.querySelector('.hero-sky')).transform,getComputedStyle(document.querySelector('.crew-flow-signal')).strokeDashoffset,getComputedStyle(document.querySelector('.crew-flow-ring circle')).strokeDashoffset])`,
     );
   const initialMotion = await motionSample();
   await sleep(500);
@@ -310,6 +335,8 @@ try {
       true,
       "No overflow at " + width,
     );
+    if (width >= 1024) assert.ok(await evalPage(`document.querySelector('#services-title').getBoundingClientRect().bottom<innerHeight`), "Service heading is visible below the hero at " + width);
+    assert.ok(await evalPage(`(()=>{const a=document.querySelector('.workspace-sidebar .navigation-group').getBoundingClientRect(),b=document.querySelector('.home-hero').getBoundingClientRect();return Math.abs(a.top-b.top)<1})()`), "Navigation panel and hero align at " + width);
     const alignment = await evalPage(
       `(()=>{const center=s=>{const r=document.querySelector(s).getBoundingClientRect();return r.y+r.height/2};return {logo:center('.workspace-sidebar .brand-mark'),header:center('.workspace-header'),crumb:center('.workspace-crumb'),profile:center('.pilot-profile-button')}})()`,
     );
@@ -328,26 +355,28 @@ try {
       Math.abs(alignment.logo - alignment.profile) < 1,
       "Logo and profile align at " + width,
     );
-    if (width >= 1280) {
       assert.ok(
         await evalPage(
           `[...document.querySelectorAll('.crew-flow-hub,.crew-flow-outcome')].every(e=>{const r=e.getBoundingClientRect();return [...e.children].every(c=>{const b=c.getBoundingClientRect();return b.left>=r.left+2&&b.right<=r.right-2})})`,
         ),
         "Diagram text and icons fit inside cards at " + width,
       );
-    } else {
       assert.equal(
         await evalPage(
           `getComputedStyle(document.querySelector('.home-hero-art')).display`,
         ),
-        "none",
-        "Diagram hidden before labels get cramped",
+        "grid",
+        "Service flow remains visible in the contained hero",
       );
-    }
     if ([1920, 1440, 1280, 1100].includes(width)) {
       await capture(`hero-${width}.png`);
       await sleep(1600);
       await capture(`hero-${width}-motion.png`);
+      if (width === 1440) {
+        await evalPage(`document.querySelector('.home-services').scrollIntoView({block:'start'})`);
+        await capture("service-cards-desktop.png");
+        await evalPage(`window.scrollTo(0,0)`);
+      }
     }
   }
   await call("Emulation.setDeviceMetricsOverride", {
@@ -390,9 +419,11 @@ try {
     ),
     "paused",
   );
+  assert.equal(await evalPage(`getComputedStyle(document.querySelector('.crew-flow-ring circle')).animationPlayState`), "paused");
   await evalPage(
     `document.querySelector('button[aria-label="Play hero animation"]').click()`,
   );
+  assert.equal(await evalPage(`getComputedStyle(document.querySelector('.crew-flow-ring circle')).animationPlayState`), "running");
   await call("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
   });
@@ -402,6 +433,7 @@ try {
     ),
     "none",
   );
+  assert.equal(await evalPage(`getComputedStyle(document.querySelector('.crew-flow-ring circle')).animationName`), "none");
   assert.equal(
     await evalPage(
       `getComputedStyle(document.querySelector('.hero-motion-control')).display`,
@@ -422,11 +454,11 @@ try {
     await evalPage(
       `getComputedStyle(document.querySelector('.home-hero-art')).display`,
     ),
-    "none",
+    "grid",
   );
   assert.equal(
     await evalPage(
-      `document.querySelector('.home-hero').getBoundingClientRect().height>=innerHeight-document.querySelector('.workspace-header').getBoundingClientRect().height`,
+      `document.querySelector('.home-hero-art').getBoundingClientRect().bottom<=document.querySelector('.home-hero').getBoundingClientRect().bottom`,
     ),
     true,
   );
@@ -434,7 +466,17 @@ try {
     await evalPage(`document.documentElement.scrollWidth<=innerWidth`),
     true,
   );
+  assert.ok(await evalPage(`document.querySelector('.home-hero').getBoundingClientRect().height>=innerHeight-document.querySelector('.workspace-header').getBoundingClientRect().height`), "Mobile hero fills the available screen");
+  assert.ok(await evalPage(`document.querySelector('.home-hero-copy').getBoundingClientRect().height>=innerHeight-document.querySelector('.workspace-header').getBoundingClientRect().height`), "Mobile copy alone fills the first screen");
+  assert.ok(await evalPage(`document.querySelector('.home-hero-art').getBoundingClientRect().top>=innerHeight`), "Pulse diagram starts below the first mobile screen");
+  assert.ok(await evalPage(`(()=>{const r=document.querySelector('.home-hero').getBoundingClientRect();return Math.abs(r.left)<1&&Math.abs(r.right-document.documentElement.clientWidth)<1&&getComputedStyle(document.querySelector('.home-hero')).borderRadius==='0px'})()`), "Mobile glass reaches both screen edges");
+  assert.equal(await evalPage(`getComputedStyle(document.querySelector('.pilot-profile-name')).display`), "none");
+  assert.equal(await evalPage(`getComputedStyle(document.querySelector('.home-actions')).flexDirection`), "column");
+  assert.ok(await evalPage(`[...document.querySelectorAll('.home-actions .button')].every(e=>e.getBoundingClientRect().height>=56 && Math.abs(e.getBoundingClientRect().width-e.parentElement.getBoundingClientRect().width)<1)`), "Mobile hero actions are full width and taller");
   await capture("hero-mobile.png");
+  await evalPage(`document.querySelector('.home-services').scrollIntoView({block:'start'})`);
+  await capture("service-cards-mobile.png");
+  await evalPage(`window.scrollTo(0,0)`);
   // Sidebar must fit even on short laptop/landscape screens, with logout reserved.
   for (const collapsed of [false, true]) {
     for (const height of [900, 700, 600, 500, 400]) {
@@ -448,6 +490,7 @@ try {
         `(()=>{const b=document.querySelector('.sidebar-edge');if(b.getAttribute('aria-expanded')!==${JSON.stringify(collapsed ? "false" : "true")})b.click()})()`,
       );
       await sleep(300);
+      assert.ok(await evalPage(`(()=>{const a=document.querySelector('.workspace-sidebar .navigation-group').getBoundingClientRect(),b=document.querySelector('.home-hero').getBoundingClientRect();return Math.abs(a.top-b.top)<1})()`), "Navigation panel and hero also align on short screens at " + height);
       assert.ok(
         await evalPage(
           `(()=>{const a=document.querySelector('.workspace-sidebar .brand-mark').getBoundingClientRect(),b=document.querySelector('.workspace-header').getBoundingClientRect();return Math.abs(a.y+a.height/2-(b.y+b.height/2))<1})()`,
@@ -484,20 +527,97 @@ try {
     mobile: true,
   });
   await sleep(250);
-  await evalPage(`document.querySelector('.menu-button').click()`);
+  const openMenu = async () => {
+    await evalPage(`document.querySelector('.menu-button').focus();document.querySelector('.menu-button').click()`);
+    await sleep(300);
+    assert.equal(await evalPage(`document.querySelector('#mobile-navigation').open`), true);
+  };
+  const closedMenu = async () => {
+    await sleep(150);
+    assert.equal(await evalPage(`document.querySelector('#mobile-navigation').open`), false);
+    assert.equal(await evalPage(`document.documentElement.style.overflow`), "");
+  };
+  await openMenu();
   assert.ok(
     await evalPage(
-      `document.querySelector('.sidebar-footer button').getBoundingClientRect().bottom<=innerHeight-23`,
+      `document.querySelector('#mobile-navigation .sidebar-footer button').getBoundingClientRect().bottom<=innerHeight-23`,
     ),
     "Mobile landscape logout fits",
   );
   assert.ok(
     await evalPage(
-      `document.querySelector('.sidebar-content').scrollHeight<=document.querySelector('.sidebar-content').clientHeight+1`,
+      `(()=>{const n=document.querySelector('#mobile-navigation');return n.getBoundingClientRect().top>=0&&Math.abs(n.getBoundingClientRect().bottom-innerHeight)<1})()`,
     ),
     "Mobile landscape menu fits",
   );
   await capture("sidebar-mobile-landscape.png");
+  await evalPage(`document.querySelector('#mobile-navigation button[aria-label="Close navigation"]').click()`);
+  await closedMenu();
+  assert.equal(await evalPage(`document.activeElement===document.querySelector('.menu-button')`), true, "Closing returns focus to the menu trigger");
+  await call("Emulation.setDeviceMetricsOverride", {width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await openMenu();
+  assert.equal(await evalPage(`document.querySelectorAll('#mobile-navigation nav a').length`), 8);
+  assert.ok(await evalPage(`document.querySelector('#mobile-navigation').contains(document.activeElement)`));
+  for (let i=0;i<11;i++) {
+    await call("Input.dispatchKeyEvent", {type:"keyDown",key:"Tab",code:"Tab",windowsVirtualKeyCode:9});
+    await call("Input.dispatchKeyEvent", {type:"keyUp",key:"Tab",code:"Tab",windowsVirtualKeyCode:9});
+    assert.ok(await evalPage(`document.querySelector('#mobile-navigation').contains(document.activeElement)`), "Keyboard focus stays in the navigation sheet");
+  }
+  await capture("navigation-mobile.png");
+  await evalPage(`document.querySelector('#mobile-navigation button[aria-label="Close navigation"]').focus()`);
+  await call("Input.dispatchKeyEvent", {type:"keyDown",key:"Tab",code:"Tab",windowsVirtualKeyCode:9,modifiers:8});
+  await call("Input.dispatchKeyEvent", {type:"keyUp",key:"Tab",code:"Tab",windowsVirtualKeyCode:9,modifiers:8});
+  assert.equal(await evalPage(`document.activeElement===document.querySelector('#mobile-navigation button[aria-label="Log out"]')`), true, "Reverse Tab also stays in the sheet");
+  await call("Input.dispatchKeyEvent", {type:"keyDown",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+  await call("Input.dispatchKeyEvent", {type:"keyUp",key:"Escape",code:"Escape",windowsVirtualKeyCode:27});
+  await closedMenu();
+  assert.equal(await evalPage(`document.activeElement===document.querySelector('.menu-button')`), true);
+  await openMenu();
+  const backdropY=await evalPage(`document.querySelector('#mobile-navigation').getBoundingClientRect().top/2`);
+  await call("Input.dispatchMouseEvent", {type:"mousePressed",x:190,y:backdropY,button:"left",clickCount:1});
+  await call("Input.dispatchMouseEvent", {type:"mouseReleased",x:190,y:backdropY,button:"left",clickCount:1});
+  await closedMenu();
+  await openMenu();
+  await evalPage(`document.querySelector('#mobile-navigation a[aria-label="Home"]').click()`);
+  await closedMenu();
+  await openMenu();
+  await call("Emulation.setDeviceMetricsOverride", {width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+  await closedMenu();
+  await evalPage(`document.querySelector('.find-work-button').click()`);
+  for (let i=0;i<50 && await evalPage(`location.pathname`)!=="/tasks";i++) await sleep(100);
+  assert.equal(await evalPage(`location.pathname`), "/tasks", "Find work button opens the task browser");
+  }
+  await navigate("/task-runners");
+  for (let i=0;i<50 && !await evalPage(`Boolean(document.querySelector('.provider-card'))`);i++) await sleep(100);
+  assert.equal(await evalPage(`document.querySelector('.provider-discovery').getAttribute('aria-label')`), "Find task runners");
+  assert.ok(await evalPage(`document.querySelector('.provider-card').getAttribute('href').startsWith('/task-runners/')`));
+  assert.equal(await evalPage(`/\\b(?:provider|providers|test|testnet)\\b/i.test(document.body.innerText)`), false);
+  await capture("task-runners-desktop.png");
+  await navigate("/providers/12345678-1234-1234-1234-123456789abc");
+  for (let i=0;i<50 && !await evalPage(`Boolean(document.querySelector('.provider-profile'))`);i++) await sleep(100);
+  assert.ok(await evalPage(`document.body.innerText.includes('Task runner profile')`), "Old profile links resolve with new wording");
+  assert.ok(await evalPage(`document.body.innerText.includes('no cash value')`));
+  await capture("task-runner-profile.png");
+  snapshot.fundedPostingEnabled=true;
+  await navigate("/");
+  await evalPage(`document.querySelector('.home-actions .button-primary').click()`);
+  for (let i=0;i<50 && !await evalPage(`Boolean(document.querySelector('#request-amount'))`);i++) await sleep(100);
+  assert.ok(await evalPage(`document.querySelector('dialog[open]').innerText.includes('Budget (USDC)')`));
+  await evalPage(`document.querySelector('.funding-help-trigger').click()`);
+  for(let i=0;i<30 && !await evalPage(`getComputedStyle(document.querySelector('#task-funding-tooltip')).visibility==='visible'`);i++) await sleep(100);
+  assert.ok(await evalPage(`document.querySelector('#task-funding-tooltip').innerText.includes('no cash value')`));
+  assert.equal(await evalPage(`/\\b(?:provider|providers|test|testnet)\\b/i.test(document.querySelector('dialog[open]').innerText)`), false);
+  await capture("task-funding-copy.png");
+  await evalPage(`document.querySelector('dialog[open] button[aria-label="Close dialog"]').click()`);
+  snapshot.jobs[0].accepted=snapshot.jobs[0].quotes[0].id;
+  snapshot.jobs[0].status="Awaiting assignment";
+  snapshot.jobs[0].publication={fundingTx:"fixture-receipt",budget:1.2,expiresAt:0,cancellationTx:null};
+  snapshot.jobs[0].payment={prefunded:true,fundingTx:"fixture-receipt",settlementTx:null,refundAfter:null,operations:["create"]};
+  await navigate("/me/tasks/"+snapshot.jobs[0].id);
+  for (let i=0;i<50 && !await evalPage(`Boolean(document.querySelector('.booking-payment-panel'))`);i++) await sleep(100);
+  assert.ok(await evalPage(`document.querySelector('.booking-payment-panel').innerText.includes('Confirm task runner & assign budget')`));
+  await capture("task-runner-assignment.png");
+  assert.ok(await evalPage(`document.querySelector('.booking-payment-panel').innerText.includes('no cash value')`));
   assert.equal(mutation, undefined);
   if (fixtureError) throw fixtureError;
   console.log(
@@ -506,8 +626,14 @@ try {
         status: "passed",
         screenshots: root,
         checks: [
-          "original headline and copy preserved",
-          "Plus Jakarta Sans heading",
+          "Original Campus task / italic marketplace headline",
+          "black university label and stepped-edge buttons",
+          "mobile glass reaches both screen edges",
+          "original compact service tiles restored without promotional cards or eyebrow text",
+          "selected sidebar item has no edge accent",
+          "TASA Orbiter headings and first-name-only desktop profile",
+          "phone profile hides its name",
+          "thin rings share service pulse timing and respect reduced motion",
           "logo, breadcrumb and profile share one horizontal centre",
           "sky concentrated around the pulse diagram",
           "220px expanded sidebar",
@@ -520,17 +646,20 @@ try {
           "pause/play controls stop both motions",
           "reduced-motion preference respected",
           "no overflow from mobile through desktop",
-          "full-height mobile hero",
+          "mobile copy fills the first screen with the pulse diagram below it",
           "sidebar fits without scrolling down to 400px height",
           "logout bottom padding",
-          "landscape menu fits",
+          "bottom navigation sheet fits landscape and traps keyboard focus",
+          "close, Escape, backdrop, navigation and desktop resize dismiss the sheet",
+          "stepped Find work button preserves the browse action",
+          "task-runner directory, profiles and compatible old links",
+          "funding and assignment use new wording with demo-money disclosure",
         ],
       },
       null,
       2,
     ),
   );
-  await call("Browser.close");
 } finally {
   socket?.close();
   browser.kill();

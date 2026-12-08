@@ -9,7 +9,7 @@ const emptyMessage: Record<View, string> = {
   "Browse tasks": "New tasks will appear here.",
   "Posted tasks": "Post a task to start receiving applications.",
   "Sent applications": "Apply for a task and track it here.",
-  "Bookings": "Bookings appear here after a provider is selected.",
+  "Bookings": "Bookings appear here after a task runner is selected.",
 };
 
 type Props = {
@@ -50,7 +50,7 @@ export function RequestList({ view, areas, filters, onFilter, jobs, selectedId, 
           </div>
           <div className="select-field">
             <MapPin size={15} aria-hidden="true" />
-            <select aria-label="Filter by service area" value={filters.area} onChange={event => onFilter({ ...filters, area: event.target.value })}>
+            <select aria-label="Filter by task area" value={filters.area} onChange={event => onFilter({ ...filters, area: event.target.value })}>
               <option value="">All areas</option>
               {areas.map(item => <option key={item}>{item}</option>)}
             </select>

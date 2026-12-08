@@ -72,7 +72,7 @@ export function PilotDialog(props: Props) {
         (!result.data.skills.length || !result.data.coverage.length))
     ) {
       setFormError(
-        "Add your name and area. If you offer services, choose at least one service and coverage area.",
+        "Add your name and area. If you want to run errands, choose a task category and coverage area.",
       );
       return;
     }
@@ -82,7 +82,7 @@ export function PilotDialog(props: Props) {
         !result.data.coverage.some((area) => area === request.area))
     ) {
       setFormError(
-        "To apply, include this task’s category and service area in your profile.",
+        "To apply, include this task’s category and area in your profile.",
       );
       return;
     }
@@ -123,8 +123,8 @@ export function PilotDialog(props: Props) {
       </header>
       {panel === "wallet" && (
         <div className="pilot-steps">
-          <p>Sign in to post tasks, offer services, and manage bookings.</p>
-          <p>Use Freighter / Varial or xBull on Stellar Testnet.</p>
+          <p>Sign in to post errands, become a task runner, and manage bookings.</p>
+          <p>Connect with Freighter / Varial or xBull.</p>
           {connectedAddress && (
             <p className="pilot-wallet">{connectedAddress}</p>
           )}
@@ -180,13 +180,13 @@ export function PilotDialog(props: Props) {
                 checked={offerServices}
                 onChange={(event) => setOfferServices(event.target.checked)}
               />{" "}
-              I offer services
+              I want to run errands
             </label>
           )}
           {offerServices && (
             <>
               <fieldset>
-                <legend>Services you offer</legend>
+                <legend>Tasks you can help with</legend>
                 {categories.map((category) => (
                   <label className="profile-check" key={category}>
                     <input

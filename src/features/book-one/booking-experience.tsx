@@ -180,7 +180,7 @@ export function BookingExperiencePanel({
         </p>
         {job.completion && (
           <div className="completion-note">
-            <strong>Provider&apos;s completion note</strong>
+            <strong>Task runner&apos;s completion note</strong>
             <p>{job.completion}</p>
           </div>
         )}
@@ -385,7 +385,7 @@ function ReviewDialog({
           <textarea name="comment" maxLength={1000} rows={3} />
         </label>
         <p className="privacy-note">
-          Testnet booking feedback. Reviews publish after both people respond or
+          Demo booking feedback. Reviews publish after both people respond or
           14 days after payout. Payment never depends on leaving a review.
         </p>
         {error && (

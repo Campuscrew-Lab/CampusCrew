@@ -35,10 +35,10 @@ export function BookingReviewCountdown({
     <div className="review-countdown">
       <Clock3 size={18} aria-hidden="true" />
       <div>
-        <span>{expired ? "Review deadline reached" : "Provider can claim in"}</span>
+        <span>{expired ? "Review deadline reached" : "Task runner can claim in"}</span>
         <strong
           role="timer"
-          aria-label="Time until provider may claim payout"
+          aria-label="Time until task runner may claim payout"
           aria-live="off"
         >
           {remaining === null
@@ -50,7 +50,7 @@ export function BookingReviewCountdown({
         <p>
           {owner
             ? expired
-              ? "The provider may now claim. Approve payment or report a problem before funds are released."
+              ? "The task runner may now claim. Approve payment or report a problem before funds are released."
               : "Review now: approve payment immediately, or report a problem to pause payout."
             : expired
               ? "Use Claim payout when available. Stellar confirms eligibility; payment still needs your wallet approval."

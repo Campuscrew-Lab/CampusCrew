@@ -128,7 +128,7 @@
 .home-hero { flex: 0 0 auto; min-height: calc(100dvh - var(--workspace-header-height, 73px)); box-sizing: border-box; padding: clamp(24px, 4vh, 48px) 0; }
 .home-hero h1 { font-size: clamp(54px, 6.4vw, 86px); }
 .home-kicker { margin: 0 0 13px !important; color: var(--primary-ink) !important; font-size: 10px !important; font-weight: 800; letter-spacing: .12em; }
-.home-escrow-note { display: flex; align-items: center; gap: 8px; margin-top: 20px !important; color: #463a85 !important; font-size: 11px !important; }
+.home-escrow-note { display: flex; align-items: center; gap: 8px; margin-top: 20px !important; color: #000 !important; font-size: 11px !important; }
 .home-escrow-note svg { flex-shrink: 0; }
 .home-services { margin-top: 18px; }
 .home-services .discovery-section-heading { margin-bottom: 12px; }

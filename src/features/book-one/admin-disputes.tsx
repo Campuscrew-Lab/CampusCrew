@@ -170,7 +170,7 @@ export function AdminDisputes() {
             </div>
             <span className="admin-network">
               <ShieldCheck size={15} /> Resolver ·{" "}
-              {short(auth.session!.wallet!)} · Testnet
+              {short(auth.session!.wallet!)} · Demo
             </span>
           </section>
           <div className="admin-overview">
@@ -253,7 +253,7 @@ export function AdminDisputes() {
                     <strong>{c.title}</strong>
                     <span>{c.reason}</span>
                     <small>
-                      {money(c.amount)} test USDC ·{" "}
+                      {money(c.amount)} USDC ·{" "}
                       {new Date(c.createdAt).toLocaleDateString()}
                     </small>
                   </button>
@@ -328,7 +328,7 @@ export function AdminDisputes() {
                       <code>{short(activeCase.ownerWallet)}</code>
                     </div>
                     <div>
-                      <span>Provider</span>
+                      <span>Task runner</span>
                       <strong>{activeCase.provider}</strong>
                       <code>{short(activeCase.providerWallet)}</code>
                     </div>
@@ -354,7 +354,7 @@ export function AdminDisputes() {
                     <p>{activeCase.scope}</p>
                     {activeCase.completion && (
                       <>
-                        <h4>Provider completion note</h4>
+                        <h4>Task runner completion note</h4>
                         <p>{activeCase.completion}</p>
                       </>
                     )}
@@ -472,7 +472,7 @@ export function AdminDisputes() {
                         </strong>
                         <p>{d.rationale}</p>
                         <p>
-                          Provider: {d.amount} USDC · Owner refund:{" "}
+                          Task runner: {d.amount} USDC · Owner refund:{" "}
                           {money(activeCase.funded - Number(d.amount))} USDC
                         </p>
                         {d.status === "prepared" &&
@@ -618,7 +618,7 @@ function DecisionForm({
       </p>
       <form onSubmit={prepare}>
         <label>
-          Provider award (test USDC)
+          Task runner award (USDC)
           <input
             inputMode="decimal"
             value={amount}
@@ -642,7 +642,7 @@ function DecisionForm({
         </label>
         <div className="admin-split">
           <div>
-            <span>Provider receives</span>
+            <span>Task runner receives</span>
             <strong>
               {units === null ? "—" : money(Number(units) / 10_000_000)} USDC
             </strong>
@@ -685,7 +685,7 @@ function DecisionForm({
         </header>
         <p>{dispute.title}</p>
         <p>
-          Provider: <strong>{amount} USDC</strong>
+          Task runner: <strong>{amount} USDC</strong>
         </p>
         <p>
           Owner refund:{" "}
@@ -698,7 +698,7 @@ function DecisionForm({
         </p>
         <blockquote>{rationale}</blockquote>
         <p>
-          Stellar Testnet · A wallet signature is required. The confirmed
+          Stellar demo network · A wallet signature is required. The confirmed
           decision is final.
         </p>
         <button

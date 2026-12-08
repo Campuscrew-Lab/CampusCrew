@@ -48,7 +48,7 @@ export function ProfileBalance({
           ? String(cause.message)
           : "Wallet setup could not finish.";
     return /set the wallet|selected module/i.test(detail)
-      ? "Reconnect your wallet using the button below, then add test USDC again."
+      ? "Reconnect your wallet using the button below, then add USDC again."
       : /cancel|reject|denied|declined/i.test(detail)
         ? "The wallet approval was cancelled. You can open the wallet again to retry."
         : detail;
@@ -60,7 +60,7 @@ export function ProfileBalance({
     setSettingUp(true);
     setSetupStage(
       action === "fund_xlm"
-        ? "Requesting test XLM…"
+        ? "Requesting XLM…"
         : "Preparing the USDC wallet approval…",
     );
     setError("");
@@ -113,7 +113,7 @@ export function ProfileBalance({
       if (Date.parse(preparedUsdc.expiresAt) <= Date.now()) {
         setPreparedUsdc(null);
         throw new Error(
-          "This approval expired. Click Add test USDC to wallet to prepare it again.",
+          "This approval expired. Click Add USDC to wallet to prepare it again.",
         );
       }
       // A separate user click opens the wallet without waiting on a network request first.
@@ -122,7 +122,7 @@ export function ProfileBalance({
         preparedUsdc,
         wallet,
       );
-      setSetupStage("Adding USDC to your wallet on Stellar Testnet…");
+      setSetupStage("Adding USDC to your wallet on Stellar demo network…");
       const submitted = await fetch(
         "https://horizon-testnet.stellar.org/transactions",
         {
@@ -137,7 +137,7 @@ export function ProfileBalance({
           "The USDC asset could not be added. Refresh your balance before retrying.",
         );
       setPreparedUsdc(null);
-      setNotice("Test USDC added. You can now receive it from the faucet.");
+      setNotice("USDC added. You can now receive it from the faucet.");
       setLoading(true);
       setRefresh((value) => value + 1);
     } catch (cause) {
@@ -197,12 +197,12 @@ export function ProfileBalance({
         Boolean(preparedUsdc)
       }
     >
-      <summary>Test wallet tools</summary>
+      <summary>Wallet tools</summary>
       <div className="wallet-setup-step">
         {!result.accountExists ? (
           <>
             <strong>Activate your wallet</strong>
-            <p>Test XLM covers your transaction fees.</p>
+            <p>XLM covers your transaction fees.</p>
             <button
               className="button button-primary"
               type="button"
@@ -211,12 +211,12 @@ export function ProfileBalance({
                 void setup("fund_xlm");
               }}
             >
-              {settingUp ? "Setting up…" : "Get test XLM"}
+              {settingUp ? "Setting up…" : "Get XLM"}
             </button>
           </>
         ) : !result.hasUsdcTrustline ? (
           <>
-            <strong>Enable test USDC</strong>
+            <strong>Enable USDC</strong>
             <p>
               Approve once in your wallet, then receive tokens from Circle’s
               faucet.
@@ -233,14 +233,14 @@ export function ProfileBalance({
                 ? "Waiting for wallet setup…"
                 : preparedUsdc
                   ? "Open wallet and approve"
-                  : "Add test USDC to wallet"}
+                  : "Add USDC to wallet"}
             </button>
           </>
         ) : (
           <>
-            <strong>Get test funds</strong>
+            <strong>Get demo funds</strong>
             <p>
-              Choose USDC and Stellar Testnet on Circle’s faucet. Paste your
+              Choose USDC and the Stellar network on Circle’s faucet. Paste your
               wallet address, then refresh here.
             </p>
             <a
@@ -249,7 +249,7 @@ export function ProfileBalance({
               target="_blank"
               rel="noreferrer"
             >
-              Get test USDC <ExternalLink size={13} aria-hidden="true" />
+              Get USDC <ExternalLink size={13} aria-hidden="true" />
             </a>
           </>
         )}
@@ -267,7 +267,7 @@ export function ProfileBalance({
             void setup("fund_xlm");
           }}
         >
-          Get test XLM
+          Get XLM
         </button>
       )}
       <a
@@ -291,7 +291,7 @@ export function ProfileBalance({
       <div className="profile-balance-heading">
         <span>
           <Wallet size={17} aria-hidden="true" />{" "}
-          {compact ? "Test USDC" : "Wallet balance"}
+          {compact ? "USDC" : "Wallet balance"}
         </span>
         <button
           className="text-button"
@@ -306,7 +306,7 @@ export function ProfileBalance({
           <RotateCw size={14} aria-hidden="true" /> {!compact && "Refresh"}
         </button>
       </div>
-      {!compact && <small>Stellar Testnet · Test funds</small>}
+      {!compact && <small>Demo funds - no cash value</small>}
       {loading && <p role="status">Loading your balance…</p>}
       {error && (
         <p className="form-error" role="alert">
@@ -324,15 +324,15 @@ export function ProfileBalance({
         <>
           <dl className="profile-balance-amounts">
             <div>
-              <dt className={compact ? "sr-only" : undefined}>Test USDC</dt>
+              <dt className={compact ? "sr-only" : undefined}>USDC</dt>
               <dd>
                 <span className="balance-value">{amount(result.usdc)}</span>
-                {compact && <small>Stellar Testnet</small>}
+                {compact && <small>Demo funds - no cash value</small>}
               </dd>
             </div>
             {!compact && (
               <div>
-                <dt>Test XLM</dt>
+                <dt>XLM</dt>
                 <dd>{amount(result.xlm)}</dd>
               </div>
             )}
@@ -350,13 +350,13 @@ export function ProfileBalance({
             <WalletAddress address={wallet} />
             {result && (
               <p className="account-gas-balance">
-                <span>Test XLM for fees</span>
+                <span>XLM for fees</span>
                 <strong>{amount(result.xlm)}</strong>
               </p>
             )}
             {result && !result.hasUsdcTrustline && (
               <p className="wallet-setup-hint">
-                Enable test USDC below before receiving payments.
+                Enable USDC below before receiving payments.
               </p>
             )}
             {walletTools}
